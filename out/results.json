@@ -1,0 +1,86 @@
+{
+ "results": [
+  {
+   "file": "s01_swarm.mp4",
+   "frames": 592,
+   "dur": 26.83,
+   "fps": 22.06,
+   "size": 2719306,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s03_movement.mp4",
+   "frames": 997,
+   "dur": 43.83,
+   "fps": 22.75,
+   "size": 6762216,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s04_click.mp4",
+   "frames": 2146,
+   "dur": 91.87,
+   "fps": 23.36,
+   "size": 7416308,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s05_idle.mp4",
+   "frames": 858,
+   "dur": 36.63,
+   "fps": 23.42,
+   "size": 4109146,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s06_tint.mp4",
+   "frames": 1772,
+   "dur": 77.9,
+   "fps": 22.75,
+   "size": 23636078,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s07_themes.mp4",
+   "frames": 1051,
+   "dur": 43.37,
+   "fps": 24.23,
+   "size": 12549749,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s02_dashboard.mp4",
+   "frames": 408,
+   "dur": 17.57,
+   "fps": 23.22,
+   "size": 4899401,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s10_fullscreen.mp4",
+   "frames": 586,
+   "dur": 26.3,
+   "fps": 22.28,
+   "size": 14396374,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s08_browse.mp4",
+   "frames": 1154,
+   "dur": 49.53,
+   "fps": 23.3,
+   "size": 17337812,
+   "mode": "gdigrab"
+  },
+  {
+   "file": "s09_browse2.mp4",
+   "frames": 856,
+   "dur": 36.63,
+   "fps": 23.37,
+   "size": 11583980,
+   "mode": "gdigrab"
+  }
+ ],
+ "elapsed": 481.5,
+ "mode": "gdigrab"
+}

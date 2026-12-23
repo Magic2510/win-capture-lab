@@ -1,0 +1,24 @@
+ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev3, Built by MSYS2 project)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+Stream mapping:
+  format:default -> Stream #0:0 (libx264)
+Press [q] to stop, [?] for help
+[Parsed_ddagrab_0 @ 0000023deb1bab80] Failed to create D3D11VA device.
+[Parsed_ddagrab_0 @ 0000023deb1bab80] Failed to configure output pad on Parsed_ddagrab_0
+[fc#0 @ 0000023deb1ac480] Error configuring filter graph: Unknown error occurred
+[fc#0 @ 0000023deb1ac480] Task finished with error code: -1313558101 (Unknown error occurred)
+[fc#0 @ 0000023deb1ac480] Terminating thread with return code -1313558101 (Unknown error occurred)
+[vost#0:0/libx264 @ 0000023deb1af540] [enc:libx264 @ 0000023deb1b5b80] Could not open encoder before EOF
+[vost#0:0/libx264 @ 0000023deb1af540] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/libx264 @ 0000023deb1af540] Terminating thread with return code -22 (Invalid argument)
+[out#0/mp4 @ 0000023deb16aa40] Nothing was written into output file, because at least one of its streams received no packets.
+frame=    0 fps=0.0 q=0.0 Lsize=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.01    
+Conversion failed!

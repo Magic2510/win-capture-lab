@@ -1,0 +1,199 @@
+[   0.0] screen 1920 1080 ffmpeg C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe
+[   0.0] window before: '' Shell_TrayWnd (0, 1032, 1920, 1080)
+[   0.0] window before: 'C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent' CASCADIA_HOSTING_WINDOW_CLASS (40, 37, 1084, 672)
+[   0.0] window before: '' PseudoConsoleWindow (0, 0, 0, 0)
+[   0.0] window before: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   0.0] window before: '' EdgeUiInputTopWndClass (15, 0, 1920, 4)
+[   0.0] window before: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   0.0] window before: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   0.0] window before: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   0.0] window before: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   0.0] window before: 'Program Manager' Progman (0, 0, 1920, 1080)
+D:\a\win-capture-lab\win-capture-lab\scripts\drive.py:98: DeprecationWarning: mss.mss is deprecated and will be removed in a future release; use mss.MSS instead
+  with mss.mss() as s:
+[   2.1] shot 01_00_backdrop.jpg
+[   2.1] sources: ['app/src\\cursor_swarm_v10_9.py', 'app/src\\cursor_swarm_v11_0.py', 'app/src\\cursor_swarm_v13_12.py']
+[   7.1] app running: True panel: {'h': 66056, 'title': 'Cursor Swarm v12.2 Control Panel', 'cls': 'TkTopLevel', 'rect': (120, 80, 996, 759), 'pid': 1868}
+[   8.7] shot 02_01_started.jpg
+[   9.9] panel after resize: (36, 24, 1216, 1034)
+[   9.9] free area: [1286, 90, 1860, 990]
+[   9.9] dump ok: True widgets: 72 state: {'swarm_paused': True, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': False, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': False, 'MOVEMENT_MOTION_STREAK_ENABLED': False, 'MOVEMENT_SPARK_PARTICLES_ENABLED': False, 'MOVEMENT_RIPPLE_BURST_ENABLED': False, 'MOVEMENT_COMET_TAIL_ENABLED': False, 'MOVEMENT_SPEED_LINES_ENABLED': False, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': False, 'CLICK_EFFECTS_ENABLED': False, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': False, 'IDLE_EFFECT_STYLE': 'Disabled', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': False, 'CURSOR_TINT_STYLE': 'Single Colour', 'CURSOR_TINT_MULTI_PRESET': 'Cyberpunk Neon', 'CURSOR_TINT_BRIGHT_NEON': False, 'CURRENT_PRESET_NAME': 'Startup Safe Mode', 'control_panel_visible': True, 'transparent_active': False, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[   9.9] window now: 'tk' TkTopLevel (0, 0, 1920, 1080)
+[   9.9] window now: 'Cursor Swarm v12.2 Control Panel' TkTopLevel (36, 24, 1216, 1034)
+[   9.9] window now: 'tk' TkTopLevel (0, 0, 1920, 1080)
+[   9.9] window now: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   9.9] window now: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   9.9] window now: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   9.9] window now: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   9.9] window now: '' DummyDWMListenerWindow (0, 0, 0, 0)
+[   9.9] window now: '' PseudoConsoleWindow (0, 0, 0, 0)
+[   9.9] window now: 'C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent' CASCADIA_HOSTING_WINDOW_CLASS (-32000, -32000, -31840, -31972)
+[   9.9] window now: 'Program Manager' Progman (0, 0, 1920, 1080)
+[  14.5] bench gdigrab: frames=84 dur=4.00 fps=21.00 stddev=28.3
+[  19.4] bench ddagrab: frames=0 dur=0.00 fps=0.00 stddev=0.0
+[  19.4] capture mode chosen: gdigrab
+[  29.2] shot 03_02_ready.jpg
+[  30.5 s01_swarm+0.5] recording started gdigrab
+[  34.0 s01_swarm+4.1] clicked CTkButton 'Swarm' (1080, 232)
+[  37.3 s01_swarm+7.4] clicked CTkButton 'Resume Swarm' (179, 457)
+[  37.5 s01_swarm+7.5] state {'swarm_paused': False, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': False, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': False, 'MOVEMENT_MOTION_STREAK_ENABLED': False, 'MOVEMENT_SPARK_PARTICLES_ENABLED': False, 'MOVEMENT_RIPPLE_BURST_ENABLED': False, 'MOVEMENT_COMET_TAIL_ENABLED': False, 'MOVEMENT_SPEED_LINES_ENABLED': False, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': False, 'CLICK_EFFECTS_ENABLED': False, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': False, 'IDLE_EFFECT_STYLE': 'Disabled', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': False, 'CURSOR_TINT_STYLE': 'Single Colour', 'CURSOR_TINT_MULTI_PRESET': 'Cyberpunk Neon', 'CURSOR_TINT_BRIGHT_NEON': False, 'CURRENT_PRESET_NAME': 'Startup Safe Mode', 'control_panel_visible': True, 'transparent_active': False, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[  42.5 s01_swarm+12.5] shot 04_s01_swarm_a.jpg
+[  46.3 s01_swarm+16.4] shot 05_s01_swarm_b.jpg
+[  51.4 s01_swarm+21.4] shot 06_s01_swarm_c.jpg
+[  54.4 s01_swarm+24.5] clicked CTkButton 'Pause Swarm' (345, 457)
+[  54.5 s01_swarm+24.5] state {'swarm_paused': True, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': False, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': False, 'MOVEMENT_MOTION_STREAK_ENABLED': False, 'MOVEMENT_SPARK_PARTICLES_ENABLED': False, 'MOVEMENT_RIPPLE_BURST_ENABLED': False, 'MOVEMENT_COMET_TAIL_ENABLED': False, 'MOVEMENT_SPEED_LINES_ENABLED': False, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': False, 'CLICK_EFFECTS_ENABLED': False, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': False, 'IDLE_EFFECT_STYLE': 'Disabled', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': False, 'CURSOR_TINT_STYLE': 'Single Colour', 'CURSOR_TINT_MULTI_PRESET': 'Cyberpunk Neon', 'CURSOR_TINT_BRIGHT_NEON': False, 'CURRENT_PRESET_NAME': 'Startup Safe Mode', 'control_panel_visible': True, 'transparent_active': False, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[  54.6 s01_swarm+24.6] shot 07_s01_paused.jpg
+[  56.1] recording stopped s01_swarm: frames=592 dur=26.83s fps=22.06 size=2719306
+[  57.4 s03_movement+0.5] recording started gdigrab
+[  60.8 s03_movement+3.8] clicked CTkButton 'Movement' (398, 270)
+[  62.1 s03_movement+5.2] shot 08_s03_movement_tab.jpg
+[  63.6 s03_movement+6.6] checkbox 'Enable Movement Effects' -> True ok
+[  64.9 s03_movement+7.9] checkbox 'Motion Trail' already True
+[  66.8 s03_movement+9.9] checkbox 'Speed Glow' -> True ok
+[  68.6 s03_movement+11.6] checkbox 'Motion Streak' -> True ok
+[  70.4 s03_movement+13.4] checkbox 'Spark Particles' -> True ok
+[  72.3 s03_movement+15.4] checkbox 'Ripple Burst' -> True ok
+[  74.1 s03_movement+17.2] checkbox 'Comet Tail' -> True ok
+[  75.8 s03_movement+18.9] checkbox 'Speed Lines' -> True ok
+[  77.6 s03_movement+20.6] checkbox 'Magnetic Orbit' -> True ok
+[  78.1 s03_movement+21.2] shot 09_s03_checked.jpg
+[  83.3 s03_movement+26.3] clicked CTkButton 'Apply Movement Settings' (219, 662)
+[  83.4 s03_movement+26.4] shot 10_s03_applied.jpg
+[  83.4 s03_movement+26.5] state {'swarm_paused': True, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': True, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': True, 'MOVEMENT_MOTION_STREAK_ENABLED': True, 'MOVEMENT_SPARK_PARTICLES_ENABLED': True, 'MOVEMENT_RIPPLE_BURST_ENABLED': True, 'MOVEMENT_COMET_TAIL_ENABLED': True, 'MOVEMENT_SPEED_LINES_ENABLED': True, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': True, 'CLICK_EFFECTS_ENABLED': False, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': False, 'IDLE_EFFECT_STYLE': 'Disabled', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': False, 'CURSOR_TINT_STYLE': 'Single Colour', 'CURSOR_TINT_MULTI_PRESET': 'Cyberpunk Neon', 'CURSOR_TINT_BRIGHT_NEON': False, 'CURRENT_PRESET_NAME': 'Startup Safe Mode', 'control_panel_visible': True, 'transparent_active': False, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[  89.5 s03_movement+32.6] shot 11_s03_fx_sweep1.jpg
+[  91.9 s03_movement+34.9] shot 12_s03_fx_circle.jpg
+[  94.5 s03_movement+37.6] shot 13_s03_fx_sweep2.jpg
+[  98.2 s03_movement+41.3] shot 14_s03_fx_end.jpg
+[ 100.1] recording stopped s03_movement: frames=997 dur=43.83s fps=22.75 size=6762216
+[ 101.4 s04_click+0.5] recording started gdigrab
+[ 105.5 s04_click+4.6] clicked CTkButton 'Movement' (398, 270)
+[ 109.9 s04_click+9.0] checkbox 'Click Effects' -> True ok
+[ 112.7 s04_click+11.8] clicked CTkButton 'Click Effects' (867, 703)
+[ 112.8 s04_click+11.8] shot 15_s04_click_tab.jpg
+[ 113.8 s04_click+12.9] checkbox 'Enable left-click effect' already True
+D:\a\win-capture-lab\win-capture-lab\scripts\drive.py:410: DeprecationWarning: mss.mss is deprecated and will be removed in a future release; use mss.MSS instead
+  with mss.mss() as m:
+[ 116.6 s04_click+15.7] menu scan: colour=(15, 23, 42) run=107px items=4 item_h~27.8
+[ 116.7 s04_click+15.8] shot 16_s04_menu_open.jpg
+[ 118.2 s04_click+17.3] combo 'Click effect style:' = 'Ripple' (attempt 1, keys)
+[ 123.4 s04_click+22.5] clicked CTkButton 'Apply Movement Settings' (219, 645)
+[ 123.5 s04_click+22.6] state click True Ripple
+[ 125.3 s04_click+24.4] shot 17_s04_Ripple_0.jpg
+[ 128.0 s04_click+27.1] shot 18_s04_Ripple_1.jpg
+[ 136.1 s04_click+35.2] menu scan: colour=(15, 23, 42) run=107px items=4 item_h~27.8
+[ 137.8 s04_click+36.9] combo 'Click effect style:' = 'Burst Ring' (attempt 1, keys)
+[ 142.7 s04_click+41.8] clicked CTkButton 'Apply Movement Settings' (219, 645)
+[ 142.8 s04_click+41.8] state click True Burst Ring
+[ 144.5 s04_click+43.6] shot 19_s04_BurstRing_0.jpg
+[ 147.2 s04_click+46.3] shot 20_s04_BurstRing_1.jpg
+[ 155.3 s04_click+54.4] menu scan: colour=(15, 23, 42) run=107px items=4 item_h~27.8
+[ 157.3 s04_click+56.3] combo 'Click effect style:' = 'Sparks' (attempt 1, keys)
+[ 162.3 s04_click+61.4] clicked CTkButton 'Apply Movement Settings' (219, 645)
+[ 162.4 s04_click+61.5] state click True Sparks
+[ 164.2 s04_click+63.3] shot 21_s04_Sparks_0.jpg
+[ 166.8 s04_click+65.9] shot 22_s04_Sparks_1.jpg
+[ 175.0 s04_click+74.1] menu scan: colour=(15, 23, 42) run=107px items=4 item_h~27.8
+[ 177.2 s04_click+76.3] combo 'Click effect style:' = 'Ripple + Sparks' (attempt 1, keys)
+[ 182.2 s04_click+81.3] clicked CTkButton 'Apply Movement Settings' (219, 645)
+[ 182.3 s04_click+81.4] state click True Ripple + Sparks
+[ 184.0 s04_click+83.1] shot 23_s04_RippleSparks_0.jpg
+[ 186.6 s04_click+85.7] shot 24_s04_RippleSparks_1.jpg
+[ 192.2] recording stopped s04_click: frames=2146 dur=91.87s fps=23.36 size=7416308
+[ 193.5 s05_idle+0.5] recording started gdigrab
+[ 197.3 s05_idle+4.3] clicked CTkButton 'Cursor Lab' (625, 232)
+[ 198.7 s05_idle+5.7] shot 25_s05_lab_tab.jpg
+[ 203.3 s05_idle+10.3] checkbox 'Enable idle effects' -> True ok
+[ 206.6 s05_idle+13.6] menu scan: colour=(15, 23, 42) run=134px items=5 item_h~27.6
+[ 206.6 s05_idle+13.7] shot 26_s05_menu_open.jpg
+[ 208.7 s05_idle+15.7] combo 'Idle effect style:' = 'Glow Ring' (attempt 1, keys)
+[ 210.0 s05_idle+17.1] checkbox 'Enable neon glow colors' already True
+[ 215.4 s05_idle+22.5] clicked CTkButton 'Apply Cursor Lab' (211, 779)
+[ 215.5 s05_idle+22.5] state {'swarm_paused': True, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': True, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': True, 'MOVEMENT_MOTION_STREAK_ENABLED': True, 'MOVEMENT_SPARK_PARTICLES_ENABLED': True, 'MOVEMENT_RIPPLE_BURST_ENABLED': True, 'MOVEMENT_COMET_TAIL_ENABLED': True, 'MOVEMENT_SPEED_LINES_ENABLED': True, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': True, 'CLICK_EFFECTS_ENABLED': True, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': True, 'IDLE_EFFECT_STYLE': 'Glow Ring', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': False, 'CURSOR_TINT_STYLE': 'Single Colour', 'CURSOR_TINT_MULTI_PRESET': 'Cyberpunk Neon', 'CURSOR_TINT_BRIGHT_NEON': False, 'CURRENT_PRESET_NAME': 'Cursor Lab Custom', 'control_panel_visible': True, 'transparent_active': True, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[ 215.6 s05_idle+22.6] shot 27_s05_applied.jpg
+[ 218.2 s05_idle+25.2] shot 28_s05_idle_0.jpg
+[ 218.7 s05_idle+25.7] shot 29_s05_idle_1.jpg
+[ 219.1 s05_idle+26.2] shot 30_s05_idle_2.jpg
+[ 219.7 s05_idle+26.7] shot 31_s05_idle_3.jpg
+[ 227.0 s05_idle+34.0] shot 32_s05_idle_again.jpg
+[ 229.0] recording stopped s05_idle: frames=858 dur=36.63s fps=23.42 size=4109146
+[ 230.3 s06_tint+0.5] recording started gdigrab
+[ 234.0 s06_tint+4.2] clicked CTkButton 'Cursor Lab' (625, 232)
+[ 239.2 s06_tint+9.5] checkbox 'Enable cursor tint' -> True ok
+[ 242.3 s06_tint+12.5] menu scan: colour=(15, 23, 42) run=53px items=2 item_h~28.5
+[ 242.4 s06_tint+12.6] shot 33_s06_style_menu.jpg
+[ 244.1 s06_tint+14.3] combo 'Tint style:' = 'Multi-Colour Neon Preset' (attempt 1, keys)
+[ 246.0 s06_tint+16.2] checkbox 'Bright neon tint' -> True ok
+[ 251.5 s06_tint+21.7] clicked CTkButton 'Apply Cursor Lab' (211, 779)
+[ 251.6 s06_tint+21.8] state {'swarm_paused': True, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': True, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': True, 'MOVEMENT_MOTION_STREAK_ENABLED': True, 'MOVEMENT_SPARK_PARTICLES_ENABLED': True, 'MOVEMENT_RIPPLE_BURST_ENABLED': True, 'MOVEMENT_COMET_TAIL_ENABLED': True, 'MOVEMENT_SPEED_LINES_ENABLED': True, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': True, 'CLICK_EFFECTS_ENABLED': True, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': True, 'IDLE_EFFECT_STYLE': 'Glow Ring', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': True, 'CURSOR_TINT_STYLE': 'Multi-Colour Neon Preset', 'CURSOR_TINT_MULTI_PRESET': 'Cyberpunk Neon', 'CURSOR_TINT_BRIGHT_NEON': True, 'CURRENT_PRESET_NAME': 'Cursor Lab Custom', 'control_panel_visible': True, 'transparent_active': True, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[ 254.0 s06_tint+24.2] shot 34_s06_tint_default.jpg
+[ 262.2 s06_tint+32.4] menu scan: colour=(15, 23, 42) run=269px items=10 item_h~27.3
+[ 262.3 s06_tint+32.5] shot 35_s06_preset_menu.jpg
+[ 264.8 s06_tint+35.1] combo 'Multi-colour preset:' = 'Lava Circuit' (attempt 1, keys)
+[ 270.2 s06_tint+40.4] clicked CTkButton 'Apply Cursor Lab' (211, 779)
+[ 272.6 s06_tint+42.8] shot 36_s06_tint_Lava.jpg
+[ 279.8 s06_tint+50.1] menu scan: colour=(15, 23, 42) run=269px items=10 item_h~27.3
+[ 282.1 s06_tint+52.3] combo 'Multi-colour preset:' = 'Toxic Plasma' (attempt 1, keys)
+[ 287.4 s06_tint+57.7] clicked CTkButton 'Apply Cursor Lab' (211, 779)
+[ 289.8 s06_tint+60.1] shot 37_s06_tint_Toxic.jpg
+[ 294.1 s06_tint+64.3] clicked CTkButton 'Swarm' (1080, 232)
+[ 296.7 s06_tint+67.0] clicked CTkButton 'Resume Swarm' (179, 457)
+[ 296.9 s06_tint+67.1] state {'swarm_paused': False, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': True, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': True, 'MOVEMENT_MOTION_STREAK_ENABLED': True, 'MOVEMENT_SPARK_PARTICLES_ENABLED': True, 'MOVEMENT_RIPPLE_BURST_ENABLED': True, 'MOVEMENT_COMET_TAIL_ENABLED': True, 'MOVEMENT_SPEED_LINES_ENABLED': True, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': True, 'CLICK_EFFECTS_ENABLED': True, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': True, 'IDLE_EFFECT_STYLE': 'Glow Ring', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': True, 'CURSOR_TINT_STYLE': 'Multi-Colour Neon Preset', 'CURSOR_TINT_MULTI_PRESET': 'Toxic Plasma', 'CURSOR_TINT_BRIGHT_NEON': True, 'CURRENT_PRESET_NAME': 'Cursor Lab Custom', 'control_panel_visible': True, 'transparent_active': True, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[ 300.0 s06_tint+70.2] shot 38_s06_swarm_tinted_a.jpg
+[ 303.5 s06_tint+73.8] shot 39_s06_swarm_tinted_b.jpg
+[ 305.2 s06_tint+75.4] shot 40_s06_swarm_tinted_c.jpg
+[ 307.1] recording stopped s06_tint: frames=1772 dur=77.90s fps=22.75 size=23636078
+[ 308.4 s07_themes+0.5] recording started gdigrab
+[ 312.0 s07_themes+4.2] clicked CTkButton 'Presets & Themes' (625, 270)
+[ 313.5 s07_themes+5.6] shot 41_s07_tab_top.jpg
+[ 317.6 s07_themes+9.8] shot 42_s07_themes_section.jpg
+[ 321.6 s07_themes+13.8] menu scan: colour=(15, 23, 42) run=269px items=10 item_h~27.3
+[ 321.7 s07_themes+13.8] shot 43_s07_slot_menu.jpg
+[ 323.7 s07_themes+15.9] combo 'Theme Slot:' = '3' (attempt 1, keys)
+[ 326.9 s07_themes+19.0] clicked CTkButton 'Save Current Theme' (386, 669)
+[ 326.9 s07_themes+19.0] dialog present: [('Theme Saved', (830, 466, 1109, 625))]
+[ 328.2 s07_themes+20.3] shot 44_dialog_s07_saved.jpg
+[ 329.9 s07_themes+22.0] shot 45_s07_after_save.jpg
+[ 332.8 s07_themes+25.0] menu scan: colour=(15, 23, 42) run=269px items=10 item_h~27.3
+[ 336.6 s07_themes+28.8] combo 'Theme Slot:' = '10' (attempt 1, keys)
+[ 340.2 s07_themes+32.4] menu scan: colour=(15, 23, 42) run=269px items=10 item_h~27.3
+[ 342.2 s07_themes+34.3] combo 'Theme Slot:' = '3' (attempt 1, keys)
+[ 344.9 s07_themes+37.0] clicked CTkButton 'Load Theme' (182, 669)
+[ 345.0 s07_themes+37.1] shot 46_s07_after_load.jpg
+[ 345.1 s07_themes+37.2] state {'swarm_paused': False, 'show_fake_cursors': True, 'MOVEMENT_EFFECTS_ENABLED': True, 'MOVEMENT_MOTION_TRAIL_ENABLED': True, 'MOVEMENT_SPEED_GLOW_ENABLED': True, 'MOVEMENT_MOTION_STREAK_ENABLED': True, 'MOVEMENT_SPARK_PARTICLES_ENABLED': True, 'MOVEMENT_RIPPLE_BURST_ENABLED': True, 'MOVEMENT_COMET_TAIL_ENABLED': True, 'MOVEMENT_SPEED_LINES_ENABLED': True, 'MOVEMENT_MAGNETIC_ORBIT_ENABLED': True, 'CLICK_EFFECTS_ENABLED': True, 'CLICK_EFFECT_LEFT_ENABLED': True, 'CLICK_EFFECT_STYLE': 'Ripple + Sparks', 'IDLE_EFFECT_ENABLED': True, 'IDLE_EFFECT_STYLE': 'Glow Ring', 'IDLE_EFFECT_NEON_ENABLED': True, 'CURSOR_TINT_ENABLED': True, 'CURSOR_TINT_STYLE': 'Multi-Colour Neon Preset', 'CURSOR_TINT_MULTI_PRESET': 'Toxic Plasma', 'CURSOR_TINT_BRIGHT_NEON': True, 'CURRENT_PRESET_NAME': 'Theme 3', 'control_panel_visible': True, 'transparent_active': True, 'native_dialog_open': False, 'PERFORMANCE_TARGET_FPS': 60}
+[ 350.6] recording stopped s07_themes: frames=1051 dur=43.37s fps=24.23 size=12549749
+[ 351.9 s02_dashboard+0.5] recording started gdigrab
+[ 356.0 s02_dashboard+4.6] clicked CTkButton 'Dashboard' (171, 232)
+[ 361.9 s02_dashboard+10.4] shot 47_s02_dashboard.jpg
+[ 368.4] recording stopped s02_dashboard: frames=408 dur=17.57s fps=23.22 size=4899401
+[ 369.7 s10_fullscreen+0.5] recording started gdigrab
+[ 373.6 s10_fullscreen+4.4] clicked CTkButton 'Hide Panel' (1132, 97)
+[ 375.2 s10_fullscreen+6.0] shot 48_s10_full_a.jpg
+[ 377.3 s10_fullscreen+8.1] shot 49_s10_full_b.jpg
+[ 380.4 s10_fullscreen+11.2] shot 50_s10_full_c.jpg
+[ 384.0 s10_fullscreen+14.9] shot 51_s10_full_d.jpg
+[ 392.8 s10_fullscreen+23.6] panel after hotkey: (36, 24, 1216, 1034)
+[ 392.9 s10_fullscreen+23.7] shot 52_s10_panel_back.jpg
+[ 394.9] recording stopped s10_fullscreen: frames=586 dur=26.30s fps=22.28 size=14396374
+[ 396.2 s08_browse+0.5] recording started gdigrab
+[ 401.8 s08_browse+6.1] shot 53_s08_swarm.jpg
+[ 404.3 s08_browse+8.6] clicked CTkButton 'Cursor' (398, 232)
+[ 405.8 s08_browse+10.1] shot 54_s08_Cursor.jpg
+[ 412.5 s08_browse+16.8] clicked CTkButton 'Mirror' (852, 232)
+[ 413.9 s08_browse+18.2] shot 55_s08_Mirror.jpg
+[ 420.7 s08_browse+25.0] clicked CTkButton 'Performance' (171, 270)
+[ 422.2 s08_browse+26.5] shot 56_s08_Performance.jpg
+[ 429.0 s08_browse+33.3] clicked CTkButton 'Safety' (852, 270)
+[ 430.4 s08_browse+34.7] shot 57_s08_Safety.jpg
+[ 436.8 s08_browse+41.1] clicked CTkButton 'Advanced' (1080, 270)
+[ 438.2 s08_browse+42.5] shot 58_s08_Advanced.jpg
+[ 444.6] recording stopped s08_browse: frames=1154 dur=49.53s fps=23.30 size=17337812
+[ 445.9 s09_browse2+0.5] recording started gdigrab
+[ 449.8 s09_browse2+4.4] clicked CTkButton 'Dashboard' (171, 232)
+[ 457.9 s09_browse2+12.5] clicked CTkButton 'Swarm' (1080, 232)
+[ 463.4 s09_browse2+18.0] shot 59_s09_swarm_tab_bottom.jpg
+[ 465.6 s09_browse2+20.2] clicked CTkButton 'Presets & Themes' (625, 270)
+[ 476.3 s09_browse2+30.9] shot 60_s09_presets_bottom.jpg
+[ 478.7 s09_browse2+33.3] clicked CTkButton 'Dashboard' (171, 232)
+[ 481.5] recording stopped s09_browse2: frames=856 dur=36.63s fps=23.37 size=11583980
+[ 481.5] shot 61_99_end.jpg
+[ 481.5] done
