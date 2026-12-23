@@ -5,7 +5,7 @@ Get-ChildItem out -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyCont
 New-Item -ItemType Directory -Force out/shots | Out-Null
 git clone --depth 1 https://github.com/NExind/CursorSwarm.git app *>&1 | Out-File -Encoding utf8 out/clone.log
 pip install customtkinter pillow keyboard pywin32 mss imageio-ffmpeg *>&1 | Out-File -Encoding utf8 out/pip.log
-try { Set-DisplayResolution -Width 1920 -Height 1080 -Force *>&1 | Out-File -Encoding utf8 out/resolution.log } catch { "failed: $_" | Out-File -Encoding utf8 out/resolution.log }
+try { Set-DisplayResolution -Width 1600 -Height 900 -Force *>&1 | Out-File -Encoding utf8 out/resolution.log } catch { "failed: $_" | Out-File -Encoding utf8 out/resolution.log }
 try { Get-DisplayResolution *>&1 | Out-File -Append -Encoding utf8 out/resolution.log } catch { }
 $env:PYTHONUNBUFFERED = "1"
 $env:PYTHONIOENCODING = "utf-8"

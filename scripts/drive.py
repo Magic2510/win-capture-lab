@@ -35,12 +35,13 @@ u.mouse_event.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.DWORD, wintyp
 u.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_void_p]
 SW, SH = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
 T0 = time.time()
-BUDGET = float(os.environ.get("DRIVE_BUDGET", "540"))  # do not start a new scene after this many seconds
+BUDGET = float(os.environ.get("DRIVE_BUDGET", "600"))  # do not start a new scene after this many seconds
 random.seed(7)
 REC = {"t0": None, "name": None}
 SHOT_N = [0]
 FREE = [1280, 90, SW - 60, SH - 90]
 RESULTS = []
+BENCH = {}
 
 
 def log(*a):
@@ -360,7 +361,10 @@ def close_dialogs(tag=""):
         log("dialog present:", [(w["title"], w["rect"]) for w in ds])
         pause(1.3)
         shot("dialog_" + tag)
-        key(VK_RETURN)
+        r = ds[0]["rect"]
+        move(r[2] - 61, r[3] - 29)
+        time.sleep(0.4)
+        click()
         time.sleep(0.7)
         if dialogs():
             log("dialog still present after Enter; trying again")
@@ -422,7 +426,7 @@ def menu_item_h(e, n):
         return 22.0
 
 
-def choose(label, option, hold_open=1.0, shot_name=None):
+def choose(label, option, hold_open=1.0, shot_name=None, mouse_first=False):
     s = sel_combo(label)
     e = reveal(s, "combo:" + label)
     if e is None:
@@ -445,16 +449,23 @@ def choose(label, option, hold_open=1.0, shot_name=None):
         ih = menu_item_h(e, len(vals))
         if shot_name and attempt == 0:
             shot(shot_name)
-        if attempt < 2:
+        use_mouse = (mouse_first and attempt == 0) or attempt == 3
+        if not use_mouse:
             for _ in range(max(1, presses)):
                 key(VK_DOWN)
                 time.sleep(0.2)
             time.sleep(0.45)
             key(VK_RETURN)
         else:
-            ix, iy = e["rect"][0] + 50, int(e["rect"][3] + 5 + ih * idx + ih / 2)
-            move(ix, iy, dur=0.5)
-            time.sleep(0.4)
+            ix = e["rect"][0] + 30
+            top = e["rect"][3] + 5
+            if mouse_first and len(vals) > 4:
+                move(ix, int(top + ih * 0.5), dur=0.5, curve=False)
+                time.sleep(0.3)
+                move(ix, int(top + ih * (len(vals) - 0.5)), dur=1.5, curve=False)
+                time.sleep(0.5)
+            move(ix, int(top + ih * idx + ih / 2), dur=0.7, curve=False)
+            time.sleep(0.5)
             click()
         time.sleep(0.6)
         d = dump()
@@ -465,7 +476,7 @@ def choose(label, option, hold_open=1.0, shot_name=None):
         e2 = s(d) if d else None
         got = e2.get("val") if e2 else None
         if got == option:
-            log("combo", repr(label), "=", repr(option), f"(attempt {attempt + 1}, {'keys' if attempt < 2 else 'mouse'})")
+            log("combo", repr(label), "=", repr(option), f"(attempt {attempt + 1}, {'mouse' if use_mouse else 'keys'})")
             return True
         log("combo", repr(label), "wanted", repr(option), "got", repr(got), f"(attempt {attempt + 1})")
         if attempt == 0 and got in vals and got != old:
@@ -606,36 +617,53 @@ def scene(name, fn, need=40):
             pass
 
 
+def log_frames(path):
+    try:
+        txt = open(path, "r", errors="ignore").read()
+        fr = re.findall(r"frame=\s*(\d+)", txt)
+        return int(fr[-1]) if fr else 0
+    except Exception:
+        return 0
+
+
 def bench():
-    res = {}
-    for mode in ("gdigrab", "ddagrab"):
-        path = os.path.join(OUT, f"bench_{mode}.mp4")
+    """Measure capture speed at the current screen size. Returns encoded fps."""
+    tag = f"{SW}x{SH}"
+    out = {}
+    tests = [("null30", ["-f", "gdigrab", "-framerate", "30", "-draw_mouse", "1", "-i", "desktop", "-t", "3", "-f", "null", "-"]),
+             ("null60", ["-f", "gdigrab", "-framerate", "60", "-draw_mouse", "1", "-i", "desktop", "-t", "3", "-f", "null", "-"])]
+    for name, args in tests:
+        lf = os.path.join(OUT, f"bench_{tag}_{name}.log")
         try:
-            with open(os.path.join(OUT, f"bench_{mode}.ffmpeg.log"), "w") as lf:
-                p = subprocess.Popen(rec_cmd(path, mode, seconds=4), stdin=subprocess.PIPE, stdout=lf,
-                                     stderr=subprocess.STDOUT)
-                time.sleep(0.8)
-                wander(3.4)
+            with open(lf, "w") as f:
+                p = subprocess.Popen([FF, "-y"] + args, stdin=subprocess.PIPE, stdout=f, stderr=subprocess.STDOUT)
+                time.sleep(0.5)
+                wander(2.6)
                 try:
-                    p.wait(timeout=15)
+                    p.wait(timeout=12)
                 except Exception:
                     p.terminate()
-            fr, du, fps = probe(path)
-            sd = 0.0
-            if fr > 0:
-                jpg = os.path.join(OUT, f"bench_{mode}.jpg")
-                subprocess.run([FF, "-y", "-ss", "2", "-i", path, "-frames:v", "1", jpg], capture_output=True, timeout=30)
-                if os.path.exists(jpg):
-                    sd = sum(ImageStat.Stat(Image.open(jpg).convert("RGB")).stddev) / 3
-            res[mode] = (fps, sd, fr)
-            log(f"bench {mode}: frames={fr} dur={du:.2f} fps={fps:.2f} stddev={sd:.1f}")
+            out[name] = log_frames(lf) / 3.0
         except Exception as exc:
-            log("bench failed", mode, repr(exc))
-            res[mode] = (0.0, 0.0, 0)
-    g, dd = res.get("gdigrab", (0, 0, 0)), res.get("ddagrab", (0, 0, 0))
-    if dd[2] > 20 and dd[1] > 3.0 and dd[0] >= g[0] + 2:
-        MODE["m"] = "ddagrab"
-    log("capture mode chosen:", MODE["m"])
+            log("bench failed", name, repr(exc))
+    path = os.path.join(OUT, f"bench_{tag}_x264.mp4")
+    fps = 0.0
+    try:
+        with open(os.path.join(OUT, f"bench_{tag}_x264.log"), "w") as f:
+            p = subprocess.Popen(rec_cmd(path, "gdigrab", seconds=4), stdin=subprocess.PIPE, stdout=f, stderr=subprocess.STDOUT)
+            time.sleep(0.6)
+            wander(3.5)
+            try:
+                p.wait(timeout=15)
+            except Exception:
+                p.terminate()
+        fr, du, fps = probe(path)
+        out["x264"] = fps
+    except Exception as exc:
+        log("bench failed x264", repr(exc))
+    log(f"bench {tag}:", {k: round(v, 2) for k, v in out.items()})
+    BENCH[tag] = {k: round(v, 2) for k, v in out.items()}
+    return fps
 
 
 # ---------- scenes ----------
@@ -792,6 +820,8 @@ def s06_tint():
     shot_during(lambda: sweeps(4), "s06_swarm_tinted_b", 0.9)
     pause(1.0)
     shot("s06_swarm_tinted_c")
+    click_ctrl("CTkButton", "Pause Swarm")
+    pause(0.8)
 
 
 def s07_themes():
@@ -801,15 +831,15 @@ def s07_themes():
     reveal(sel("CTkButton", "Save Current Theme"), "themes section")
     pause(1.2)
     shot("s07_themes_section")
-    choose("Theme Slot:", "3", hold_open=2.2, shot_name="s07_slot_menu")
+    choose("Theme Slot:", "3", hold_open=1.0, shot_name="s07_slot_menu", mouse_first=True)
     pause(1.0)
     click_ctrl("CTkButton", "Save Current Theme", after=1.2)
     close_dialogs("s07_saved")
     pause(0.8)
     shot("s07_after_save")
-    choose("Theme Slot:", "10", hold_open=1.6)
+    choose("Theme Slot:", "7", hold_open=1.0, mouse_first=True)
     pause(1.0)
-    choose("Theme Slot:", "3", hold_open=1.2)
+    choose("Theme Slot:", "3", hold_open=1.0, mouse_first=True)
     pause(0.6)
     click_ctrl("CTkButton", "Load Theme", after=1.2)
     close_dialogs("s07_load")
@@ -820,10 +850,7 @@ def s07_themes():
 
 
 def s08_browse():
-    to_free_center()
-    wander(3.5)
-    shot("s08_swarm")
-    for tab in ["Cursor", "Mirror", "Performance", "Safety", "Advanced"]:
+    for tab in ["Cursor", "Mirror", "Performance", "Safety"]:
         if left() < 5:
             break
         nav(tab)
@@ -853,10 +880,13 @@ def s09_browse2():
 
 def s10_fullscreen():
     full = [80, 90, SW - 80, SH - 90]
-    st = state()
-    if st.get("swarm_paused"):
-        nav("Swarm")
-        click_ctrl("CTkButton", "Resume Swarm")
+    nav("Dashboard")
+    pause(1.0)
+    set_check("Pause Swarm", False)
+    log("state", state())
+    to_free_center()
+    wander(2.5)
+    shot("s10_dashboard_swarm_on")
     click_ctrl("CTkButton", "Hide Panel", pick="top", after=1.2)
     move(SW // 2, SH // 2)
     pause(1.0)
@@ -893,17 +923,22 @@ def s10_fullscreen():
 
 
 # ---------- main ----------
-def main():
-    log("screen", SW, SH, "ffmpeg", FF)
-    for w in windows():
-        log("window before:", repr(w["title"]), w["cls"], w["rect"])
-    me = os.getpid()
-    for w in windows():
-        if w["title"] and w["cls"] not in ("Progman", "Shell_TrayWnd", "WorkerW") and w["pid"] != me:
-            try:
-                u.ShowWindow(w["h"], 7)
-            except Exception:
-                pass
+def set_res(w, h):
+    global SW, SH
+    try:
+        p = subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-DisplayResolution -Width {w} -Height {h} -Force"],
+                           capture_output=True, text=True, timeout=60)
+        log("set_res", w, h, "rc", p.returncode, (p.stdout + p.stderr).strip()[:200])
+    except Exception as exc:
+        log("set_res failed", repr(exc))
+    time.sleep(3.0)
+    SW, SH = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+    FREE[:] = [1280, 90, SW - 60, SH - 90]
+    log("screen now", SW, SH)
+
+
+def start_env():
+    here = os.path.dirname(os.path.abspath(__file__))
     try:
         for cls in ("Shell_TrayWnd", "Shell_SecondaryTrayWnd"):
             h = u.FindWindowW(cls, None)
@@ -912,16 +947,14 @@ def main():
     except Exception:
         traceback.print_exc()
     u.SetCursorPos(SW // 2 + 300, SH // 2)
-    here = os.path.dirname(os.path.abspath(__file__))
     backdrop = subprocess.Popen([sys.executable, os.path.join(here, "backdrop.py")],
-                                stdout=open(os.path.join(OUT, "backdrop.log"), "w"), stderr=subprocess.STDOUT)
+                                stdout=open(os.path.join(OUT, "backdrop.log"), "a"), stderr=subprocess.STDOUT)
     time.sleep(2.0)
-    shot("00_backdrop")
     src = sorted(glob.glob("app/src/cursor_swarm_v*.py"))
     log("sources:", src)
     env = dict(os.environ, UI_DUMP=UI_DUMP)
     app = subprocess.Popen([sys.executable, os.path.join(here, "launch.py"), os.path.abspath(src[-1])],
-                           stdout=open(os.path.join(OUT, "app_stdout.log"), "w"), stderr=subprocess.STDOUT, env=env)
+                           stdout=open(os.path.join(OUT, "app_stdout.log"), "a"), stderr=subprocess.STDOUT, env=env)
     t_app = time.time()
     pw = None
     while time.time() - t_app < 45:
@@ -932,9 +965,8 @@ def main():
     log("app running:", app.poll() is None, "panel:", pw)
     if not pw:
         shot("no_panel")
-        return app, backdrop
+        return app, backdrop, t_app, False
     time.sleep(1.5)
-    shot("01_started")
     # make the panel larger (same as a user dragging the window edge) so fewer controls are scrolled out of view
     pw_w, pw_h = min(1180, SW - 700), min(1010, SH - 60)
     u.SetWindowPos(pw["h"], 0, 36, 24, pw_w, pw_h, 0x0004 | 0x0010)
@@ -945,30 +977,57 @@ def main():
         FREE[0] = min(SW - 420, pw["rect"][2] + 70)
     log("free area:", FREE)
     d = dump(6.0)
-    log("dump ok:", d is not None, "widgets:", len(d["widgets"]) if d else 0, "state:", d["state"] if d else None)
-    for w in windows():
-        log("window now:", repr(w["title"]), w["cls"], w["rect"])
-    if d is None:
-        shot("no_dump")
+    log("dump ok:", d is not None, "widgets:", len(d["widgets"]) if d else 0)
+    return app, backdrop, t_app, d is not None
+
+
+def stop_env(app, backdrop):
+    for p in (app, backdrop):
         try:
-            log("dump err:", open(UI_DUMP + ".err").read()[:500])
+            if p and p.poll() is None:
+                p.terminate()
+                p.wait(timeout=10)
         except Exception:
             pass
-        R.start("fallback_fullscreen")
-        wander(6, region=[1300, 100, SW - 80, SH - 100])
-        R.stop()
-        return app, backdrop
-    wait = 27 - (time.time() - t_app)
-    bench()
+    time.sleep(1.0)
+
+
+def main():
+    log("screen", SW, SH, "ffmpeg", os.path.basename(FF))
+    me = os.getpid()
+    for w in windows():
+        if w["title"] and w["cls"] not in ("Progman", "Shell_TrayWnd", "WorkerW") and w["pid"] != me:
+            try:
+                u.ShowWindow(w["h"], 7)
+            except Exception:
+                pass
+    if SW < 1500:
+        set_res(1920, 1080)
+    app, backdrop, t_app, ok = start_env()
+    HOLD[:] = [app, backdrop]
+    if not ok:
+        shot("no_dump")
+        return
+    fps = bench()
+    if SW < 1900 and fps < float(os.environ.get("MIN_FPS", "26")):
+        log(f"smaller screen gives only {fps:.1f} fps; going back to 1920x1080")
+        stop_env(app, backdrop)
+        set_res(1920, 1080)
+        app, backdrop, t_app, ok = start_env()
+        HOLD[:] = [app, backdrop]
+        if not ok:
+            shot("no_dump")
+            return
+        bench()
     wait = 27 - (time.time() - t_app)
     if wait > 0:
         time.sleep(wait)
-    shot("02_ready")
+    shot("ready")
     only = [s for s in os.environ.get("SCENES", "").split(",") if s]
-    plan = [("s01_swarm", s01_swarm, 40), ("s03_movement", s03_movement, 70), ("s04_click", s04_click, 90),
+    plan = [("s02_dashboard", s02_dashboard, 30), ("s08_browse", s08_browse, 50), ("s09_browse2", s09_browse2, 45),
+            ("s01_swarm", s01_swarm, 40), ("s03_movement", s03_movement, 70), ("s04_click", s04_click, 90),
             ("s05_idle", s05_idle, 45), ("s06_tint", s06_tint, 80), ("s07_themes", s07_themes, 55),
-            ("s02_dashboard", s02_dashboard, 30), ("s10_fullscreen", s10_fullscreen, 35),
-            ("s08_browse", s08_browse, 50), ("s09_browse2", s09_browse2, 45)]
+            ("s10_fullscreen", s10_fullscreen, 35)]
     for name, fn, need in plan:
         if only and name not in only:
             continue
@@ -976,14 +1035,14 @@ def main():
             log("app exited; stopping")
             break
         scene(name, fn, need)
-    shot("99_end")
-    return app, backdrop
+    shot("end")
 
+
+HOLD = [None, None]
 
 if __name__ == "__main__":
-    app = backdrop = None
     try:
-        app, backdrop = main()
+        main()
     except Exception:
         traceback.print_exc()
     finally:
@@ -993,8 +1052,8 @@ if __name__ == "__main__":
         except Exception:
             pass
         with open(os.path.join(OUT, "results.json"), "w", encoding="utf-8") as f:
-            json.dump({"results": RESULTS, "elapsed": round(time.time() - T0, 1), "mode": MODE["m"]}, f, indent=1)
-        for p in (app, backdrop):
+            json.dump({"results": RESULTS, "bench": BENCH, "screen": [SW, SH], "elapsed": round(time.time() - T0, 1), "mode": MODE["m"]}, f, indent=1)
+        for p in HOLD:
             try:
                 if p and p.poll() is None:
                     p.terminate()
