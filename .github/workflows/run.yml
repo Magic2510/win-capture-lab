@@ -1,0 +1,38 @@
+name: run
+# Generic runner: executes scripts/job.ps1 on a temporary Windows machine and commits out/ back.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'trigger/**'
+      - '.github/workflows/run.yml'
+permissions:
+  contents: write
+concurrency:
+  group: run
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run job
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          ./scripts/job.ps1
+      - name: Commit results back
+        if: always()
+        shell: pwsh
+        run: |
+          "done $(Get-Date -Format o)" | Out-File -Encoding utf8 out/DONE.txt
+          git config user.name "capture-bot"
+          git config user.email "capture-bot@users.noreply.github.com"
+          git add -f out
+          git commit -m "results"
+          git pull --rebase
+          git push
