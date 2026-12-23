@@ -1,5 +1,7 @@
 name: run
-# Generic runner: executes scripts/job.ps1 on a temporary Windows machine and commits out/ back.
+# Generic runner: executes scripts/job.ps1 on a temporary Windows machine.
+# Results are NOT committed to git history. They are zipped and attached to a
+# single release "capture-latest", which is replaced on every run.
 on:
   workflow_dispatch:
   push:
@@ -15,6 +17,8 @@ jobs:
   run:
     runs-on: windows-latest
     timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,14 +29,28 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
           ./scripts/job.ps1
-      - name: Commit results back
+      - name: Publish results as a replaceable release
         if: always()
         shell: pwsh
         run: |
-          "done $(Get-Date -Format o)" | Out-File -Encoding utf8 out/DONE.txt
+          New-Item -ItemType Directory -Force out | Out-Null
+          "done $(Get-Date -Format o) run ${{ github.run_number }}" | Out-File -Encoding utf8 out/DONE.txt
+          if (Test-Path out.zip) { Remove-Item out.zip -Force }
+          Compress-Archive -Path out/* -DestinationPath out.zip -CompressionLevel Fastest
+          gh release delete capture-latest --cleanup-tag --yes 2>$null
+          $global:LASTEXITCODE = 0
+          gh release create capture-latest out.zip out/DONE.txt --title "capture run ${{ github.run_number }}" --notes "temporary results, replaced on every run"
+      - name: Stop tracking old results in the repo
+        if: always()
+        shell: pwsh
+        run: |
           git config user.name "capture-bot"
           git config user.email "capture-bot@users.noreply.github.com"
-          git add -f out
-          git commit -m "results"
-          git pull --rebase
-          git push
+          git rm -r -q --cached --ignore-unmatch out
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -q -m "stop tracking out"
+            git pull --rebase
+            git push
+          }
+          $global:LASTEXITCODE = 0
