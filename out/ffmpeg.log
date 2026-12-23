@@ -1,0 +1,46 @@
+ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev3, Built by MSYS2 project)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+[in#0 @ 0000020c84fdc700] Capturing whole desktop as 1920x1080x32 at (0,0)
+[in#0/gdigrab @ 0000020c84fdc700] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Input #0, gdigrab, from 'desktop':
+  Duration: N/A, start: 1798045881.972260, bitrate: 1990668 kb/s
+  Stream #0:0: Video: bmp, bgra, 1920x1080, 1990668 kb/s, 30 fps, 1000k tbr, 1000k tbn, start 1798045881.972260
+Stream mapping:
+  Stream #0:0 -> #0:0 (bmp (native) -> h264 (libx264))
+Press [q] to stop, [?] for help
+[libx264 @ 0000020c84fdf2c0] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2 AVX512
+[libx264 @ 0000020c84fdf2c0] profile High, level 4.0, 4:2:0, 8-bit
+[libx264 @ 0000020c84fdf2c0] 264 - core 165 r3223 0480cb0 - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=1 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=2 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=6 lookahead_threads=2 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=1 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc_lookahead=10 rc=crf mbtree=1 crf=20.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'out\04_rec_test.mp4':
+  Metadata:
+    encoder         : Lavf63.1.102
+  Stream #0:0: Video: h264 (avc1 / 0x31637661), yuv420p(tv, progressive), 1920x1080, q=2-31, 30 fps, 15360 tbn
+    Metadata:
+      encoder         : Lavc63.1.102 libx264
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=    0 fps=0.0 q=0.0 size=       0KiB time=N/A bitrate=N/A speed=N/A elapsed=0:00:00.52    frame=    5 fps=4.9 q=26.0 size=       0KiB time=00:00:00.10 bitrate=   3.8kbits/s dup=0 drop=1 speed=0.097x elapsed=0:00:01.03    frame=   16 fps= 10 q=26.0 size=       0KiB time=00:00:00.60 bitrate=   0.6kbits/s dup=0 drop=1 speed=0.388x elapsed=0:00:01.54    frame=   26 fps= 13 q=25.0 size=       0KiB time=00:00:01.00 bitrate=   0.4kbits/s dup=0 drop=1 speed=0.485x elapsed=0:00:02.06    frame=   36 fps= 14 q=25.0 size=       0KiB time=00:00:01.40 bitrate=   0.3kbits/s dup=0 drop=1 speed=0.542x elapsed=0:00:02.58    frame=   46 fps= 15 q=26.0 size=       0KiB time=00:00:01.90 bitrate=   0.2kbits/s dup=0 drop=1 speed=0.613x elapsed=0:00:03.09    frame=   55 fps= 15 q=24.0 size=       0KiB time=00:00:02.40 bitrate=   0.2kbits/s dup=0 drop=1 speed=0.664x elapsed=0:00:03.61    frame=   66 fps= 16 q=25.0 size=       0KiB time=00:00:02.93 bitrate=   0.1kbits/s dup=0 drop=1 speed=0.709x elapsed=0:00:04.13    frame=   79 fps= 17 q=24.0 size=       0KiB time=00:00:03.70 bitrate=   0.1kbits/s dup=0 drop=1 speed=0.797x elapsed=0:00:04.64    frame=   89 fps= 17 q=26.0 size=       0KiB time=00:00:04.16 bitrate=   0.1kbits/s dup=0 drop=1 speed=0.807x elapsed=0:00:05.16    frame=  103 fps= 18 q=24.0 size=       0KiB time=00:00:04.70 bitrate=   0.1kbits/s dup=0 drop=1 speed=0.829x elapsed=0:00:05.67    frame=  114 fps= 18 q=26.0 size=       0KiB time=00:00:05.26 bitrate=   0.1kbits/s dup=0 drop=2 speed=0.85x elapsed=0:00:06.19    frame=  126 fps= 19 q=25.0 size=       0KiB time=00:00:05.73 bitrate=   0.1kbits/s dup=0 drop=2 speed=0.856x elapsed=0:00:06.70    frame=  139 fps= 19 q=25.0 size=       0KiB time=00:00:06.33 bitrate=   0.1kbits/s dup=0 drop=2 speed=0.877x elapsed=0:00:07.21    frame=  151 fps= 20 q=26.0 size=       0KiB time=00:00:06.80 bitrate=   0.1kbits/s dup=0 drop=3 speed=0.879x elapsed=0:00:07.73    [out#0/mp4 @ 0000020c84f99a80] video:218KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 1.644468%
+frame=  176 fps= 22 q=-1.0 Lsize=     221KiB time=00:00:07.86 bitrate= 230.5kbits/s dup=0 drop=3 speed=0.977x elapsed=0:00:08.05    
+[libx264 @ 0000020c84fdf2c0] frame I:1     Avg QP:14.10  size:167837
+[libx264 @ 0000020c84fdf2c0] frame P:44    Avg QP:13.05  size:   659
+[libx264 @ 0000020c84fdf2c0] frame B:131   Avg QP:16.02  size:   194
+[libx264 @ 0000020c84fdf2c0] consecutive B-frames:  0.6%  0.0%  1.7% 97.7%
+[libx264 @ 0000020c84fdf2c0] mb I  I16..4: 47.7% 18.1% 34.2%
+[libx264 @ 0000020c84fdf2c0] mb P  I16..4:  0.3%  0.0%  0.0%  P16..4:  1.4%  0.2%  0.0%  0.0%  0.0%    skip:98.0%
+[libx264 @ 0000020c84fdf2c0] mb B  I16..4:  0.1%  0.0%  0.0%  B16..8:  0.1%  0.0%  0.0%  direct: 0.3%  skip:99.5%  L0:35.2% L1:64.7% BI: 0.1%
+[libx264 @ 0000020c84fdf2c0] 8x8 transform intra:15.5% inter:6.2%
+[libx264 @ 0000020c84fdf2c0] coded y,uvDC,uvAC intra: 47.4% 48.5% 39.3% inter: 0.0% 0.5% 0.0%
+[libx264 @ 0000020c84fdf2c0] i16 v,h,dc,p: 41% 48%  6%  6%
+[libx264 @ 0000020c84fdf2c0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 18% 31% 20%  8%  4%  2%  5%  3%  9%
+[libx264 @ 0000020c84fdf2c0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 26% 14%  6%  6%  4%  5%  3%  7%
+[libx264 @ 0000020c84fdf2c0] i8c dc,h,v,p: 47% 32% 13%  8%
+[libx264 @ 0000020c84fdf2c0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0000020c84fdf2c0] kb/s:222.30

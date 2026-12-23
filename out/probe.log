@@ -1,0 +1,16 @@
+D:\a\win-capture-lab\win-capture-lab\scripts\probe.py:8: DeprecationWarning: mss.mss is deprecated and will be removed in a future release; use mss.MSS instead
+  with mss.mss() as s:
+01_desktop.png Size(width=1920, height=1080)
+sources: ['app/src\\cursor_swarm_v10_9.py', 'app/src\\cursor_swarm_v11_0.py', 'app/src\\cursor_swarm_v13_12.py']
+app running: True
+02_app_0.png Size(width=1920, height=1080)
+window: 'tk' (0, 0, 1920, 1080)
+window: 'Cursor Swarm v12.2 Control Panel' (120, 80, 996, 759)
+window: 'C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent' (89, 73, 1133, 708)
+window: 'System Properties' (589, 449, 1009, 641)
+window: 'Program Manager' (0, 0, 1920, 1080)
+03_panel.png Size(width=876, height=679)
+screen: 1920 1080
+05_after_move.png Size(width=1920, height=1080)
+rec exit: 0
+app still running: True
