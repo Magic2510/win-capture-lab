@@ -1,0 +1,26 @@
+ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16.2.0 (Rev3, Built by MSYS2 project)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-cairo --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+[in#0 @ 000001e23ab2b780] Capturing whole desktop as 1920x1080x32 at (0,0)
+[in#0/gdigrab @ 000001e23ab2b780] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Input #0, gdigrab, from 'desktop':
+  Duration: N/A, start: 1798048215.746384, bitrate: 3981337 kb/s
+  Stream #0:0: Video: bmp, bgra, 1920x1080, 3981337 kb/s, 60 fps, 1000k tbr, 1000k tbn, start 1798048215.746384
+Stream mapping:
+  Stream #0:0 -> #0:0 (bmp (native) -> wrapped_avframe (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.1.102
+  Stream #0:0: Video: wrapped_avframe, bgra(pc, gbr/unknown/unknown, progressive), 1920x1080, q=2-31, 200 kb/s, 60 fps, 60 tbn
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+frame=   12 fps=0.0 q=-0.0 size=N/A time=00:00:00.46 bitrate=N/A speed=0.921x elapsed=0:00:00.50    frame=   22 fps= 21 q=-0.0 size=N/A time=00:00:00.98 bitrate=N/A speed=0.959x elapsed=0:00:01.02    frame=   36 fps= 24 q=-0.0 size=N/A time=00:00:01.51 bitrate=N/A speed=0.99x elapsed=0:00:01.53    frame=   49 fps= 24 q=-0.0 size=N/A time=00:00:02.05 bitrate=N/A speed=   1x elapsed=0:00:02.04    frame=   61 fps= 24 q=-0.0 size=N/A time=00:00:02.55 bitrate=N/A speed=0.993x elapsed=0:00:02.56    [out#0/null @ 000001e23aae8b40] video:29KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=   69 fps= 22 q=-0.0 Lsize=N/A time=00:00:02.95 bitrate=N/A speed=0.958x elapsed=0:00:03.07    
