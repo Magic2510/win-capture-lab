@@ -38,7 +38,7 @@ RESULTS = []
 APP_EXE = r"C:\Music\LenoMusic.exe"
 QUERY = "\u5468\u6770\u4f26"
 WIN = {"h": None, "x": 0, "y": 0, "w": 1187, "h_": 766}
-BASE_W, BASE_H = 1187, 766
+BASE_W, BASE_H = 680, 766
 
 
 def log(*a):
@@ -325,13 +325,13 @@ SRC = [("kuwo", 72), ("netease", 138), ("kugou", 217), ("qq", 284), ("yinyueku",
 
 def s01_overview():
     """Hook / transition lines: the app window as it opens, slow look around."""
-    go(P(300, 60))
+    go(P(230, 60))
     pause(1.5)
     go(P(250, 97))
     pause(1.5)
     go(P(600, 420))
     pause(2.0)
-    go(P(828, 731, ay="b"))
+    go(P(700, 645, ay="b"))
     pause(1.5)
     shot("s01_overview")
 
@@ -359,10 +359,10 @@ def s02_sources():
 
 def s03_search():
     """'search by song / artist / album': type a query for real, press search, results fill the list."""
-    list_box = P(20, 225) + P(1160, 640)
-    in_box = P(50, 48) + P(540, 72)
+    list_box = P(20, 225) + P(1040, 560)
+    in_box = P(50, 48) + P(415, 72)
     before_list = region_sig(list_box)
-    go(P(300, 60))
+    go(P(230, 60))
     click()
     pause(0.8)
     d0 = dark_count(in_box)
@@ -372,13 +372,24 @@ def s03_search():
     log("input dark pixels before/after typing", d0, d1)
     shot("s03_typed")
     pause(0.8)
-    go(P(600, 60), 0.6)
+    go(P(473, 60), 0.6)
     click()
     log("search clicked")
     t = time.time()
     changed = False
-    while time.time() - t < 30:
+    entered = False
+    while time.time() - t < 40:
         time.sleep(1.0)
+        if not entered and time.time() - t > 8 and int(time.time() - t) in (8, 9):
+            entered = True
+            shot("s03_wait8")
+            go(P(230, 60), 0.3)
+            click()
+            time.sleep(0.4)
+            key(VK_RETURN)
+            log("pressed Enter in the search box")
+        if int(time.time() - t) == 20:
+            shot("s03_wait20")
         if sig_diff(before_list, region_sig(list_box)) > 4.0:
             changed = True
             break
@@ -395,9 +406,9 @@ def s04_browse():
     pause(1.2)
     move(*P(711, 520), dur=1.6, curve=False)
     pause(1.0)
-    go(P(812, 262))
+    go(P(828, 262))
     pause(1.0)
-    move(*P(812, 520), dur=1.6, curve=False)
+    move(*P(828, 520), dur=1.6, curve=False)
     pause(1.2)
     go(row(8, 420))
     wheel(-8, 0.45)
@@ -417,10 +428,10 @@ def s05_play():
     log("double-clicked row 1")
     pause(6.0)
     shot("s05_play_6s")
-    go(P(600, 731, ay="b"))
+    go(P(400, 645, ay="b"))
     pause(5.0)
     shot("s05_play_11s")
-    go(P(980, 731, ax="r", ay="b"))
+    go(P(700, 610, ay="b"))
     pause(4.0)
     shot("s05_play_15s")
 
@@ -433,10 +444,8 @@ def s06_context():
     pause(1.2)
     shot("s06_menu")
     pause(2.5)
-    key(VK_ESC)
-    pause(0.8)
     # click an empty spot of the status line in case Esc does not close the menu
-    go(P(560, 686, ay="b"), 0.3)
+    go(P(300, 598, ay="b"), 0.3)
     click()
     pause(1.0)
     shot("s06_after_menu")
@@ -462,7 +471,7 @@ def s07_batch():
 
 def s08_dlwindow():
     """'download speed': open the download window from the title bar and watch it."""
-    go(P(1047, 16, ax="r"), 0.7)
+    go(P(920, 16, ax="r"), 0.7)
     click()
     log("title-bar download icon clicked")
     for k in range(4):
