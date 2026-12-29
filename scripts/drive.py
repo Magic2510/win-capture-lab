@@ -35,9 +35,10 @@ random.seed(7)
 REC = {"t0": None, "name": None}
 SHOT_N = [0]
 RESULTS = []
-APP_EXE = r"C:\LX\lx-music-desktop.exe"
-QUERY = "\u5468\u6770\u4f26"
-WIN = {"h": None, "x": 0, "y": 0, "w": 1020, "h_": 670}
+APP_DIR = r"C:\Paw\app"
+APP_NAME = "PawCursor.exe"
+WIN = {"h": None, "x": 0, "y": 0, "w": 984, "h_": 650}
+BASE_W, BASE_H = 984.0, 650.0
 
 
 def log(*a):
@@ -75,16 +76,18 @@ def windows():
     return acc
 
 
+
 def APP_PIDS():
     try:
-        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq lx-music-desktop.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=20).stdout
-        return {int(x.split('","')[1]) for x in out.splitlines() if x.startswith('"lx-music')}
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq " + APP_NAME, "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=20).stdout
+        return {int(x.split('","')[1]) for x in out.splitlines() if x.lower().startswith('"pawcursor')}
     except Exception:
         return set()
 
 
 def app_windows():
-    return [w for w in windows() if w["pid"] in APP_PIDS() and w["cls"].startswith("Chrome_WidgetWin") and (w["rect"][2] - w["rect"][0]) > 500]
+    pids = APP_PIDS()
+    return [w for w in windows() if w["pid"] in pids]
 
 
 def grab(box=None):
@@ -200,37 +203,96 @@ def pause(s=1.5):
     time.sleep(s)
 
 
-def refresh_win():
-    ws = app_windows()
-    if not ws:
-        return None
-    ws.sort(key=lambda w: -(w["rect"][2] - w["rect"][0]) * (w["rect"][3] - w["rect"][1]))
-    w = ws[0]
-    c = wintypes.RECT()
-    u.GetClientRect(w["h"], ctypes.byref(c))
-    o = wintypes.POINT(0, 0)
-    u.ClientToScreen(w["h"], ctypes.byref(o))
-    WIN.update(h=w["h"], x=o.x, y=o.y, w=c.right, h_=c.bottom)
+def mdown():
+    u.mouse_event(0x0002, 0, 0, 0, None)
+
+
+def mup():
+    u.mouse_event(0x0004, 0, 0, 0, None)
+
+
+def mclick_mid(hold=0.09):
+    u.mouse_event(0x0020, 0, 0, 0, None)
+    time.sleep(hold)
+    u.mouse_event(0x0040, 0, 0, 0, None)
+
+
+def alt_p():
+    u.keybd_event(0x12, 0, 0, None)
+    time.sleep(0.08)
+    u.keybd_event(0x50, 0, 0, None)
+    time.sleep(0.08)
+    u.keybd_event(0x50, 0, 2, None)
+    time.sleep(0.05)
+    u.keybd_event(0x12, 0, 2, None)
+
+
+def pause(s=1.5):
+    time.sleep(s)
+
+
+def studio():
+    """The control panel: the app window that is clearly smaller than the screen but big enough to be a panel."""
+    best = None
+    for w in app_windows():
+        r = w["rect"]
+        ww, wh = r[2] - r[0], r[3] - r[1]
+        if 600 <= ww < SW - 40 and 400 <= wh < SH - 20:
+            if not best or ww * wh > (best["rect"][2] - best["rect"][0]) * (best["rect"][3] - best["rect"][1]):
+                best = w
+    if best:
+        c = wintypes.RECT()
+        u.GetClientRect(best["h"], ctypes.byref(c))
+        o = wintypes.POINT(0, 0)
+        u.ClientToScreen(best["h"], ctypes.byref(o))
+        WIN.update(h=best["h"], x=o.x, y=o.y, w=c.right, h_=c.bottom)
+    return best
+
+
+def SP(bx, by):
+    """Point given in the 984x650 layout of the panel -> screen."""
+    return WIN["x"] + bx / BASE_W * WIN["w"], WIN["y"] + by / BASE_H * WIN["h_"]
+
+
+def go(pt, before=0.4):
+    move(pt[0], pt[1])
+    time.sleep(before)
+
+
+def tap(bx, by, hold=1.2):
+    go(SP(bx, by))
+    click()
+    time.sleep(hold)
+
+
+def open_studio(center=True):
+    w = studio()
+    if not w:
+        alt_p()
+        t = time.time()
+        while time.time() - t < 8 and not w:
+            time.sleep(0.4)
+            w = studio()
+    if w and center:
+        ww, wh = w["rect"][2] - w["rect"][0], w["rect"][3] - w["rect"][1]
+        u.SetWindowPos(w["h"], 0, max(0, (SW - ww) // 2), max(0, (SH - wh) // 2), 0, 0, 0x0001 | 0x0004)
+        time.sleep(0.5)
+        w = studio()
+    log("studio:", w and (w["title"], w["cls"], w["rect"]), "client:", (WIN["x"], WIN["y"], WIN["w"], WIN["h_"]))
     return w
 
 
-def dark_count(box, thr=110):
-    im = grab(box).convert("L")
-    return sum(1 for p in im.getdata() if p < thr)
+def close_studio():
+    if studio():
+        alt_p()
+        t = time.time()
+        while time.time() - t < 6 and studio():
+            time.sleep(0.3)
+    log("studio closed:", not studio())
 
 
-def blue_count(box):
-    im = grab(box)
-    return sum(1 for (r, g, b) in im.getdata() if b > 150 and b - r > 60)
-
-
-def region_sig(box):
-    im = grab(box).convert("L").resize((48, 32))
-    return list(im.getdata())
-
-
-def sig_diff(a, b):
-    return sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+def dump_windows(tag):
+    log(tag, "app windows:", [(w["title"], w["cls"], w["rect"]) for w in app_windows()])
 
 
 # ---------- recording ----------
@@ -292,20 +354,21 @@ class Recorder:
 R = Recorder()
 
 
+
+
+R = Recorder()
+
+
 def scene(name, fn, need=40):
     if left() < need:
         log("SKIP scene (time budget)", name)
         RESULTS.append({"file": name, "skipped": True})
         return
     try:
-        try:
-            dismiss_notice()
-        except Exception:
-            traceback.print_exc()
         R.start(name)
-        pause(1.5)
+        pause(1.2)
         fn()
-        pause(1.5)
+        pause(1.2)
     except Exception:
         log("scene error", name)
         traceback.print_exc()
@@ -313,374 +376,145 @@ def scene(name, fn, need=40):
         R.stop()
 
 
-# ---------- read-only helper: the app is a web-view window, element positions are read through its debugging port ----------
-import urllib.request
-import websocket
-
-PORT = 9333
-CDP = {"ws": None, "id": 0}
+CX, CY = SW // 2, SH // 2
 
 
-def cdp_connect():
-    last = "no page"
-    for _ in range(40):
-        try:
-            tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json", timeout=3).read().decode("utf-8"))
-            pages = [t for t in tabs if t.get("type") == "page" and t.get("webSocketDebuggerUrl")]
-            if pages:
-                log("pages:", [(t.get("title"), t.get("url")[:80]) for t in pages])
-                CDP["ws"] = websocket.create_connection(pages[0]["webSocketDebuggerUrl"], timeout=15, suppress_origin=True)
-                return True
-        except Exception as exc:
-            last = repr(exc)
-        time.sleep(1.0)
-    log("cdp connect failed", last)
-    return False
-
-
-def js(expr):
-    """Evaluate a read-only expression in the page and return its JSON value."""
-    try:
-        CDP["id"] += 1
-        i = CDP["id"]
-        CDP["ws"].send(json.dumps({"id": i, "method": "Runtime.evaluate", "params": {"expression": "JSON.stringify(" + expr + ")", "returnByValue": True}}))
-        while True:
-            m = json.loads(CDP["ws"].recv())
-            if m.get("id") == i:
-                v = m.get("result", {}).get("result", {}).get("value")
-                return json.loads(v) if v else None
-    except Exception as exc:
-        log("js failed", repr(exc), expr[:80])
-        return None
-
-
-FIND = r"""(function(t, exact, maxx){
-  var best=null, all=document.querySelectorAll('button,a,li,label,span,p,h2,h3,dt,dd,div,input');
-  for (var i=0;i<all.length;i++){ var el=all[i]; var s=(el.innerText||el.value||'').trim();
-    if (!s) continue; if (exact ? s!==t : s.indexOf(t)!==0) continue;
-    var r=el.getBoundingClientRect(); if (r.width<4||r.height<4) continue; if (maxx && r.left>maxx) continue;
-    var a=r.width*r.height; if (!best||a<best.a) best={a:a,x:r.left,y:r.top,w:r.width,h:r.height,text:s.slice(0,40),tag:el.tagName,dis:!!el.disabled};
-  } return best; })"""
-
-
-def find(text, exact=False, maxx=0):
-    for alt in text.split("|"):
-        r = js(f"{FIND}({json.dumps(alt)}, {str(exact).lower()}, {maxx})")
-        if r:
-            return r
-    return None
-
-
-def view():
-    return js("({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,hash:location.hash})") or {"w": 1020, "h": 670, "dpr": 1, "hash": ""}
-
-
-def scr(r, fx=0.5, fy=0.5):
-    d = view().get("dpr", 1) or 1
-    return int(WIN["x"] + (r["x"] + r["w"] * fx) * d), int(WIN["y"] + (r["y"] + r["h"] * fy) * d)
-
-
-def WP(fx, fy):
-    return int(WIN["x"] + WIN["w"] * fx), int(WIN["y"] + WIN["h_"] * fy)
-
-
-def go(pt, before=0.45):
-    move(pt[0], pt[1])
-    time.sleep(before)
-
-
-def bring(text, exact=False, maxx=0, tries=14):
-    """Scroll with the real wheel until the element is inside the window; return its rect."""
-    for _ in range(tries):
-        r = find(text, exact, maxx)
-        if not r:
-            return None
-        v = view()
-        if r["y"] > v["h"] - 110:
-            wheel(-2, 0.18)
-        elif r["y"] < 70:
-            wheel(2, 0.18)
-        else:
-            return r
-        time.sleep(0.5)
-    return find(text, exact, maxx)
-
-
-def click_text(text, exact=False, maxx=0, hold=1.0, fx=0.5):
-    r = bring(text, exact, maxx)
-    log("click_text", text, r)
-    if not r:
-        return False
-    go(scr(r, fx))
-    click()
-    time.sleep(hold)
-    return True
-
-
-def nav_icons():
-    return js(r"""(function(){var out=[],seen={};var s=document.querySelectorAll('svg');for(var i=0;i<s.length;i++){var r=s[i].getBoundingClientRect();
-      if(r.left<75&&r.width>=12&&r.width<=44&&r.top>70){var k=Math.round(r.top/8);if(!seen[k]){seen[k]=1;out.push({x:r.left,y:r.top,w:r.width,h:r.height});}}}
-      out.sort(function(a,b){return a.y-b.y});return out;})()""") or []
-
-
-def nav(route):
-    """Click left-rail icons with the real mouse until the page route matches."""
-    if route in (view().get("hash") or ""):
-        return True
-    icons = nav_icons()
-    log("nav icons", [(round(i["x"]), round(i["y"])) for i in icons])
-    order = list(range(len(icons)))
-    if route == "setting":
-        order = order[::-1]
-    for i in order:
-        go(scr(icons[i]))
-        click()
-        time.sleep(1.3)
-        h = view().get("hash") or ""
-        log("nav click", i, "->", h)
-        if route in h:
-            return True
-    return False
-
-
-def dump(tag):
-    t = js("document.body.innerText.slice(0,2500)")
-    log("DUMP", tag, view(), json.dumps(t, ensure_ascii=False))
-
-
-def rows():
-    return js(r"""(function(){var out=[];var a=document.querySelectorAll('div,span,td');for(var i=0;i<a.length;i++){var el=a[i];if(el.children.length)continue;
-      var s=(el.innerText||'').trim();if(/^\d\d:\d\d$/.test(s)){var r=el.getBoundingClientRect();if(r.top>90&&r.top<innerHeight-90&&r.left>innerWidth*0.5)out.push({x:r.left,y:r.top,w:r.width,h:r.height});}}
-      out.sort(function(a,b){return a.y-b.y});return out;})()""") or []
-
-
-BTN = r"""(function(){var re=/^(OK|\u597d\u5427|\u6211\u77e5\u9053\u4e86|\u786e\u5b9a|\u597d\u7684)(\s*[\(\uff08].*)?$/;
-  var all=document.querySelectorAll('button');
-  for (var i=0;i<all.length;i++){ var el=all[i]; var s=(el.innerText||'').trim(); if(!re.test(s)) continue;
-    var r=el.getBoundingClientRect(); if (r.width<4||r.height<4) continue;
-    return {x:r.left,y:r.top,w:r.width,h:r.height,text:s.slice(0,40),tag:el.tagName,dis:!!el.disabled}; }
-  return null; })()"""
-
-
-def dismiss_notice(rounds=4):
-    """Close the app's own start-up notices (no audio device on the cloud machine, the free-software notice) if showing."""
-    done = False
-    for _ in range(rounds):
-        r = js(BTN)
-        log("notice button", r)
-        if not r:
-            break
-        go(scr(r), 0.3)
-        click()
-        time.sleep(1.2)
-        done = True
-    return done
-
-
-# ---------- scenes ----------
-def s01_agreement():
-    """'first launch shows the licence for 20 seconds': read down the agreement, wait for the countdown, press accept."""
-    dump("agreement")
-    go(WP(0.5, 0.45))
-    pause(1.5)
-    wheel(-3, 0.7)
-    pause(1.5)
-    wheel(-3, 0.7)
-    pause(1.0)
-    r = find("\u63a5\u53d7|Accept")
-    log("accept button", r)
-    if r:
-        go(scr(r))
-    t = time.time()
-    while time.time() - t < 40:
-        r = find("\u63a5\u53d7|Accept")
-        if r and not r["dis"] and not re.search(r"\d", r["text"]):
-            break
-        time.sleep(0.5)
-    log("countdown finished after", round(time.time() - t, 1), r)
-    shot("s01_ready")
-    pause(1.5)
-    if r:
-        go(scr(r))
-        click()
-    pause(2.2)
-    dismiss_notice()
-    go(WP(0.55, 0.5))
+def s01_follow():
+    """Cat runs after the pointer: wide slow loops across the clean desktop."""
+    pts = [(CX - 520, CY - 200), (CX + 480, CY - 260), (CX + 560, CY + 180), (CX - 100, CY + 260), (CX - 560, CY + 60), (CX, CY - 40)]
+    for i, (x, y) in enumerate(pts):
+        move(x, y, dur=1.5)
+        pause(1.3)
+        if i == 2:
+            shot("s01_mid")
     pause(2.0)
-    shot("s01_entered")
-    dump("entered")
+    shot("s01_end")
 
 
-def s02_home():
-    """Hook / transition lines: the playlist square, slow look around and scroll."""
-    ok = nav("songList")
-    log("songList page", ok)
-    pause(2.5)
-    go(WP(0.55, 0.45))
-    pause(1.5)
-    wheel(-4, 0.6)
-    pause(2.0)
-    wheel(-4, 0.6)
-    pause(2.0)
-    wheel(8, 0.25)
-    pause(1.5)
-    shot("s02_home")
-
-
-def s03_search_fail():
-    """'search a song and play it - it cannot play yet': type, Enter, double-click the first result, wait for the notice."""
-    nav("search")
-    inp = js("(function(){var es=document.querySelectorAll('input'),b=null;for(var i=0;i<es.length;i++){var r=es[i].getBoundingClientRect();if(r.width>80&&r.height>8&&r.top<120&&(!b||r.width>b.w))b={x:r.left,y:r.top,w:r.width,h:r.height};}return b;})()")
-    log("search input", inp)
-    if inp:
-        go(scr(inp, 0.3))
+def s02_click():
+    """Click here and there: the cat paws where the click lands."""
+    for i, (x, y) in enumerate([(CX - 300, CY - 120), (CX + 260, CY - 60), (CX + 120, CY + 200), (CX - 220, CY + 160)]):
+        move(x, y, dur=1.0)
+        pause(1.4)
         click()
-    pause(0.8)
-    type_text(QUERY, 0.3)
-    pause(0.8)
-    key(VK_RETURN)
-    t = time.time()
-    rs = []
-    while time.time() - t < 25:
-        time.sleep(1.0)
-        rs = rows()
-        if len(rs) >= 3:
-            break
-    log("result rows", len(rs), "after", round(time.time() - t, 1), view())
-    pause(2.0)
-    shot("s03_results")
-    dump("results")
-    if len(rs) >= 2:
-        pt = scr(rs[1])
-        go((pt[0] - int(WIN["w"] * 0.45), pt[1]), 0.7)
-        dclick()
-        log("double-clicked row 2")
-    for k in range(4):
-        pause(2.5)
-        shot(f"s03_play_{k}")
-    dump("after play")
-    pause(1.0)
-
-
-def s04_pages():
-    """'the library is huge - over a thousand pages': wheel to the bottom of the results, page numbers."""
-    go(WP(0.55, 0.5))
-    wheel(-45, 0.06)
-    pause(2.0)
-    shot("s04_bottom")
-    t = js("document.body.innerText.slice(-400)")
-    log("TAIL", json.dumps(t, ensure_ascii=False))
-    go(WP(0.6, 0.86))
-    pause(2.5)
-    wheel(45, 0.04)
-    pause(1.5)
-
-
-def s05_source():
-    """'open settings - sources are imported here': settings, the custom source manager dialog."""
-    ok = nav("setting")
-    log("setting page", ok)
-    pause(2.0)
-    dump("setting")
-    shot("s05_setting")
-    ok = click_text("\u81ea\u5b9a\u4e49\u6e90\u7ba1\u7406|Custom Source", hold=2.0)
-    shot("s05_dialog")
-    dump("source dialog")
-    r = find("\u5728\u7ebf\u5bfc\u5165")
-    if r:
-        go(scr(r))
-        pause(2.0)
-    r = find("\u672c\u5730\u5bfc\u5165")
-    if r:
-        go(scr(r))
-        pause(2.0)
-    key(VK_ESC)
-    pause(1.2)
-    if find("\u5728\u7ebf\u5bfc\u5165"):
-        go(WP(0.5, 0.06))
-        click()
-        pause(1.0)
-        log("dialog still open after Esc; clicked outside ->", bool(find("\u5728\u7ebf\u5bfc\u5165")))
-    shot("s05_closed")
-
-
-def s06_download_settings():
-    """'turn on downloads and set the save path': download settings, tick the switch, point at the path."""
-    click_text("\u4e0b\u8f7d\u8bbe\u7f6e", exact=True, maxx=330, hold=1.8)
-    shot("s06_section")
-    r = bring("\u542f\u7528\u4e0b\u8f7d\u529f\u80fd")
-    log("enable download", r)
-    if r:
-        go(scr(r, 0.12), 0.8)
-        click()
-        pause(2.0)
-    shot("s06_enabled")
-    r = bring("\u4e0b\u8f7d\u8def\u5f84") or find("\u66f4\u6539")
-    if r:
-        go(scr(r))
-        pause(1.5)
-    r = find("\u66f4\u6539", exact=True)
-    if r:
-        go(scr(r))
-        pause(2.0)
-    dump("download settings")
-    shot("s06_path")
-
-
-def s07_quality():
-    """'several sound qualities to choose from': right-click a result, download, the quality chooser."""
-    nav("search")
-    pause(1.5)
-    rs = rows()
-    log("rows for menu", len(rs))
-    if len(rs) >= 3:
-        pt = scr(rs[2])
-        go((pt[0] - int(WIN["w"] * 0.45), pt[1]), 0.7)
-        rclick()
-        pause(1.5)
-        shot("s07_menu")
-        dump("menu")
-        ok = click_text("\u4e0b\u8f7d", exact=True, hold=2.0)
-        shot("s07_quality")
-        dump("quality")
-        pause(3.0)
-        key(VK_ESC)
-        pause(1.0)
-        go(WP(0.5, 0.05))
         pause(0.5)
-        shot("s07_closed")
-
-
-def s08_theme():
-    """Closing lines: settings, switch a couple of colour themes, then back to the playlist square."""
-    nav("setting")
+        if i == 1:
+            shot("s02_paw")
+        pause(1.3)
+        click()
+        pause(1.6)
+    rclick()
     pause(1.5)
-    click_text("\u57fa\u672c\u8bbe\u7f6e", exact=True, maxx=330, hold=1.5)
-    for name in ("\u84dd\u7530\u751f\u7389", "\u6a59\u9ec4\u6a58\u7eff", "\u7c89\u88c5\u7389\u7422", "\u7eff\u610f\u76ce\u7136"):
-        r = bring(name)
-        log("theme", name, r)
-        if r:
-            pt = scr(r)
-            go((pt[0], pt[1] - 34), 0.6)
-            click()
-            pause(2.2)
-    shot("s08_theme")
-    nav("songList")
+    mclick_mid()
     pause(2.0)
-    go(WP(0.55, 0.5))
-    wheel(-5, 0.6)
-    pause(2.5)
-    shot("s08_end")
+    shot("s02_end")
 
 
-def s09_leaderboard():
-    """Extra page browse for transition lines: the charts page."""
-    nav("leaderboard")
+def s03_drag():
+    """Press and hold the left button, then move: drag gesture."""
+    move(CX - 480, CY + 40, dur=1.0)
+    pause(1.2)
+    mdown()
+    try:
+        pause(0.4)
+        move(CX - 100, CY - 160, dur=1.8)
+        pause(0.6)
+        shot("s03_drag")
+        move(CX + 420, CY + 120, dur=2.0)
+        pause(0.6)
+        move(CX + 60, CY + 240, dur=1.6)
+        pause(0.8)
+    finally:
+        mup()
     pause(2.5)
-    go(WP(0.6, 0.45))
-    wheel(-5, 0.6)
+    shot("s03_end")
+
+
+def s04_wheel():
+    """Roll the wheel over and over."""
+    move(CX + 40, CY - 20, dur=1.0)
+    pause(1.5)
+    wheel(-14, 0.16)
+    pause(0.3)
+    shot("s04_wheel")
+    wheel(-14, 0.16)
+    pause(1.5)
+    wheel(12, 0.16)
     pause(2.5)
-    shot("s09_board")
+    shot("s04_end")
+
+
+def s05_skins():
+    """Open the panel, enter the cat group and try several coats."""
+    if not open_studio():
+        log("studio did not open")
+        shot("s05_no_studio")
+        return
+    pause(1.5)
+    shot("s05_studio")
+    tap(482, 103)            # first tab (companions)
+    shot("s05_tab1")
+    tap(619, 240, 1.8)       # first group card (cats)
+    shot("s05_cats")
+    for i, (bx, by) in enumerate([(574, 315), (796, 315), (574, 418), (796, 418), (908, 418), (462, 520), (685, 520)]):
+        tap(bx, by, 1.9)
+        if i in (1, 3, 6):
+            shot(f"s05_coat{i}")
+    go(SP(205, 250))         # into the live preview on the left
+    pause(1.0)
+    click()
+    pause(1.5)
+    shot("s05_end")
+
+
+def s06_pointer():
+    """Pointer tab: pick toy pointers, then go back to the desktop and play."""
+    if not open_studio():
+        return
+    tap(617, 103, 1.8)
+    shot("s06_tab")
+    for i, (bx, by) in enumerate([(574, 315), (796, 315), (500, 250), (740, 250), (500, 330), (740, 330)]):
+        tap(bx, by, 1.7)
+        shot(f"s06_pick{i}")
+    go(SP(205, 250))
+    pause(0.6)
+    move(SP(150, 300)[0], SP(150, 300)[1], dur=0.9)
+    move(SP(270, 220)[0], SP(270, 220)[1], dur=0.9)
+    pause(1.5)
+    shot("s06_preview")
+    key(VK_RETURN)
+    pause(1.2)
+    close_studio()
+    pause(1.5)
+    for (x, y) in [(CX - 400, CY - 150), (CX + 380, CY - 80), (CX + 100, CY + 220), (CX - 300, CY + 120)]:
+        move(x, y, dur=1.4)
+        pause(1.2)
+    shot("s06_desktop")
+    pause(1.5)
+
+
+def s07_actions():
+    """Actions tab previews, then leave the pointer still on the desktop for idle moves."""
+    if open_studio():
+        tap(752, 103, 1.8)
+        shot("s07_tab")
+        for i, (bx, by) in enumerate([(574, 315), (796, 315), (574, 418), (796, 418)]):
+            tap(bx, by, 2.6)
+            shot(f"s07_act{i}")
+        tap(82, 509, 2.6)      # the three try-out actions under the preview
+        tap(204, 509, 2.6)
+        tap(326, 509, 2.6)
+        shot("s07_tryout")
+        key(VK_ESC)
+        pause(0.8)
+        close_studio()
+    pause(1.0)
+    move(CX + 80, CY + 40, dur=1.2)
+    pause(7.0)
+    shot("s07_idle1")
+    pause(7.0)
+    shot("s07_idle2")
+    pause(6.0)
 
 
 def start_env():
@@ -692,32 +526,28 @@ def start_env():
                 u.ShowWindow(h, 0)
     except Exception:
         traceback.print_exc()
-    u.SetCursorPos(SW // 2 + 600, SH // 2 + 380)
+    u.SetCursorPos(CX, CY)
     backdrop = subprocess.Popen([sys.executable, os.path.join(here, "backdrop.py")],
                                 stdout=open(os.path.join(OUT, "backdrop.log"), "a"), stderr=subprocess.STDOUT)
     time.sleep(2.0)
-    log("exe exists:", os.path.exists(APP_EXE), os.path.getsize(APP_EXE) if os.path.exists(APP_EXE) else 0)
-    app = subprocess.Popen([APP_EXE, f"--remote-debugging-port={PORT}", "--remote-allow-origins=*", "--disable-gpu", "--lang=zh-CN"], cwd=os.path.dirname(APP_EXE),
+    exe = None
+    for root, _dirs, files in os.walk(APP_DIR):
+        if APP_NAME in files:
+            exe = os.path.join(root, APP_NAME)
+            break
+    log("exe:", exe, os.path.getsize(exe) if exe else 0)
+    if not exe:
+        return None, backdrop, False
+    app = subprocess.Popen([exe], cwd=os.path.dirname(exe),
                            stdout=open(os.path.join(OUT, "app_stdout.log"), "a"), stderr=subprocess.STDOUT)
     t_app = time.time()
-    w = None
-    while time.time() - t_app < 60:
+    while time.time() - t_app < 40 and not app_windows():
         time.sleep(0.5)
-        w = refresh_win()
-        if w:
-            break
-    log("app pids:", APP_PIDS(), "window:", w, "after", round(time.time() - t_app, 1))
-    if not w:
-        shot("no_window")
-        log("all windows:", [(x["title"], x["cls"], x["rect"]) for x in windows() if x["title"]])
-        return app, backdrop, False
-    ww, wh = w["rect"][2] - w["rect"][0], w["rect"][3] - w["rect"][1]
-    u.SetWindowPos(w["h"], 0, max(0, (SW - ww) // 2), max(0, (SH - wh) // 2), 0, 0, 0x0001 | 0x0004)
-    time.sleep(0.6)
-    u.SetForegroundWindow(w["h"])
-    w = refresh_win()
-    log("window rect:", w["rect"], "client origin/size:", (WIN["x"], WIN["y"], WIN["w"], WIN["h_"]), "cls:", w["cls"], "title:", w["title"])
-    return app, backdrop, True
+    time.sleep(6.0)
+    log("app pids:", APP_PIDS(), "after", round(time.time() - t_app, 1))
+    dump_windows("start")
+    shot("start")
+    return app, backdrop, bool(APP_PIDS())
 
 
 def main():
@@ -732,49 +562,30 @@ def main():
     app, backdrop, ok = start_env()
     HOLD[:] = [app, backdrop]
     if not ok:
+        shot("no_app")
+        log("all windows:", [(x["title"], x["cls"], x["rect"]) for x in windows() if x["title"]])
         return
-    # the licence countdown starts with the app: record straight away, connect the helper inside the scene
-    log("helper connected:", cdp_connect(), view())
-    for _ in range(10):
-        if dismiss_notice(1):
-            break
-        time.sleep(0.5)
-    go(WP(0.5, 0.45), 0.2)
-    R.start("s01_agreement")
-    try:
-        shot("ready")
-        s01_agreement()
+    # first start may show the panel: look at it, keep a picture, then put it away so the desktop scenes are clean
+    if studio():
+        open_studio()
+        shot("first_studio")
+        close_studio()
         pause(1.5)
-    except Exception:
-        traceback.print_exc()
-    finally:
-        R.stop()
-    try:
-        b = (WIN["x"], WIN["y"], WIN["x"] + WIN["w"], WIN["y"] + WIN["h_"])
-        grab(b).save(os.path.join(SHOTS, "00_window_only.png"))
-    except Exception:
-        traceback.print_exc()
-    try:
-        if find("Aggregated|Playlist", exact=True):
-            log("UI is English; switching language in the app settings")
-            nav("setting")
-            time.sleep(1.5)
-            dump("setting-en")
-            ok = click_text("\u7b80\u4f53\u4e2d\u6587", exact=True, hold=2.0)
-            log("language switched:", ok, bool(find("\u57fa\u672c\u8bbe\u7f6e")))
-            shot("lang")
-    except Exception:
-        traceback.print_exc()
-    plan = [("s02_home", s02_home, 40), ("s03_search_fail", s03_search_fail, 70), ("s04_pages", s04_pages, 35),
-            ("s05_source", s05_source, 45), ("s06_download_settings", s06_download_settings, 40), ("s07_quality", s07_quality, 40),
-            ("s08_theme", s08_theme, 45), ("s09_leaderboard", s09_leaderboard, 30)]
+    move(CX - 200, CY - 100, dur=1.0)
+    pause(2.0)
+    shot("desktop_ready")
+    dump_windows("ready")
+    plan = [("s01_follow", s01_follow, 40), ("s02_click", s02_click, 40), ("s03_drag", s03_drag, 35),
+            ("s04_wheel", s04_wheel, 35), ("s05_skins", s05_skins, 50), ("s06_pointer", s06_pointer, 60),
+            ("s07_actions", s07_actions, 60)]
     for name, fn, need in plan:
         if not APP_PIDS():
             log("app exited; stopping")
             break
-        refresh_win()
         scene(name, fn, need)
+        dump_windows(name)
     shot("end")
+    json.dump(RESULTS, open(os.path.join(OUT, "results.json"), "w"), indent=1)
 
 
 HOLD = [None, None]
@@ -790,17 +601,7 @@ if __name__ == "__main__":
                 R.stop()
         except Exception:
             pass
-        with open(os.path.join(OUT, "results.json"), "w", encoding="utf-8") as f:
-            json.dump({"results": RESULTS, "screen": [SW, SH], "win": {k: v for k, v in WIN.items() if k != "h"},
-                       "elapsed": round(time.time() - T0, 1)}, f, indent=1)
         try:
-            subprocess.run(["taskkill", "/F", "/IM", "lx-music-desktop.exe"], capture_output=True, timeout=20)
+            subprocess.run(["taskkill", "/F", "/IM", APP_NAME], capture_output=True, timeout=20)
         except Exception:
             pass
-        for p in HOLD:
-            try:
-                if p and p.poll() is None:
-                    p.terminate()
-            except Exception:
-                pass
-        log("done")
