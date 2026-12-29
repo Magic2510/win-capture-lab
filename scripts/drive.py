@@ -454,16 +454,27 @@ def rows():
       out.sort(function(a,b){return a.y-b.y});return out;})()""") or []
 
 
-def dismiss_notice():
-    """Close the app's own 'no audio output device' notice if it is showing (the cloud machine has no sound card)."""
-    r = find("OK|\u597d\u5427|\u6211\u77e5\u9053\u4e86|\u786e\u5b9a|\u597d\u7684", exact=True)
-    log("notice button", r)
-    if not r:
-        return False
-    go(scr(r), 0.25)
-    click()
-    time.sleep(0.6)
-    return True
+BTN = r"""(function(){var re=/^(OK|\u597d\u5427|\u6211\u77e5\u9053\u4e86|\u786e\u5b9a|\u597d\u7684)(\s*[\(\uff08].*)?$/;
+  var all=document.querySelectorAll('button');
+  for (var i=0;i<all.length;i++){ var el=all[i]; var s=(el.innerText||'').trim(); if(!re.test(s)) continue;
+    var r=el.getBoundingClientRect(); if (r.width<4||r.height<4) continue;
+    return {x:r.left,y:r.top,w:r.width,h:r.height,text:s.slice(0,40),tag:el.tagName,dis:!!el.disabled}; }
+  return null; })()"""
+
+
+def dismiss_notice(rounds=4):
+    """Close the app's own start-up notices (no audio device on the cloud machine, the free-software notice) if showing."""
+    done = False
+    for _ in range(rounds):
+        r = js(BTN)
+        log("notice button", r)
+        if not r:
+            break
+        go(scr(r), 0.3)
+        click()
+        time.sleep(1.2)
+        done = True
+    return done
 
 
 # ---------- scenes ----------
@@ -492,7 +503,10 @@ def s01_agreement():
     if r:
         go(scr(r))
         click()
-    pause(2.5)
+    pause(2.2)
+    dismiss_notice()
+    go(WP(0.55, 0.5))
+    pause(2.0)
     shot("s01_entered")
     dump("entered")
 
@@ -516,7 +530,7 @@ def s02_home():
 def s03_search_fail():
     """'search a song and play it - it cannot play yet': type, Enter, double-click the first result, wait for the notice."""
     nav("search")
-    inp = js("(function(){var e=document.querySelector('input');if(!e)return null;var r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};})()")
+    inp = js("(function(){var es=document.querySelectorAll('input'),b=null;for(var i=0;i<es.length;i++){var r=es[i].getBoundingClientRect();if(r.width>80&&r.height>8&&r.top<120&&(!b||r.width>b.w))b={x:r.left,y:r.top,w:r.width,h:r.height};}return b;})()")
     log("search input", inp)
     if inp:
         go(scr(inp, 0.3))
@@ -722,7 +736,7 @@ def main():
     # the licence countdown starts with the app: record straight away, connect the helper inside the scene
     log("helper connected:", cdp_connect(), view())
     for _ in range(10):
-        if dismiss_notice():
+        if dismiss_notice(1):
             break
         time.sleep(0.5)
     go(WP(0.5, 0.45), 0.2)
