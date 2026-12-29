@@ -298,6 +298,10 @@ def scene(name, fn, need=40):
         RESULTS.append({"file": name, "skipped": True})
         return
     try:
+        try:
+            dismiss_notice()
+        except Exception:
+            traceback.print_exc()
         R.start(name)
         pause(1.5)
         fn()
@@ -360,7 +364,11 @@ FIND = r"""(function(t, exact, maxx){
 
 
 def find(text, exact=False, maxx=0):
-    return js(f"{FIND}({json.dumps(text)}, {str(exact).lower()}, {maxx})")
+    for alt in text.split("|"):
+        r = js(f"{FIND}({json.dumps(alt)}, {str(exact).lower()}, {maxx})")
+        if r:
+            return r
+    return None
 
 
 def view():
@@ -446,6 +454,18 @@ def rows():
       out.sort(function(a,b){return a.y-b.y});return out;})()""") or []
 
 
+def dismiss_notice():
+    """Close the app's own 'no audio output device' notice if it is showing (the cloud machine has no sound card)."""
+    r = find("OK|\u597d\u5427|\u6211\u77e5\u9053\u4e86|\u786e\u5b9a|\u597d\u7684", exact=True)
+    log("notice button", r)
+    if not r:
+        return False
+    go(scr(r), 0.25)
+    click()
+    time.sleep(0.6)
+    return True
+
+
 # ---------- scenes ----------
 def s01_agreement():
     """'first launch shows the licence for 20 seconds': read down the agreement, wait for the countdown, press accept."""
@@ -456,13 +476,13 @@ def s01_agreement():
     pause(1.5)
     wheel(-3, 0.7)
     pause(1.0)
-    r = find("\u63a5\u53d7")
+    r = find("\u63a5\u53d7|Accept")
     log("accept button", r)
     if r:
         go(scr(r))
     t = time.time()
     while time.time() - t < 40:
-        r = find("\u63a5\u53d7")
+        r = find("\u63a5\u53d7|Accept")
         if r and not r["dis"] and not re.search(r"\d", r["text"]):
             break
         time.sleep(0.5)
@@ -549,7 +569,7 @@ def s05_source():
     pause(2.0)
     dump("setting")
     shot("s05_setting")
-    ok = click_text("\u81ea\u5b9a\u4e49\u6e90\u7ba1\u7406", hold=2.0)
+    ok = click_text("\u81ea\u5b9a\u4e49\u6e90\u7ba1\u7406|Custom Source", hold=2.0)
     shot("s05_dialog")
     dump("source dialog")
     r = find("\u5728\u7ebf\u5bfc\u5165")
@@ -663,7 +683,7 @@ def start_env():
                                 stdout=open(os.path.join(OUT, "backdrop.log"), "a"), stderr=subprocess.STDOUT)
     time.sleep(2.0)
     log("exe exists:", os.path.exists(APP_EXE), os.path.getsize(APP_EXE) if os.path.exists(APP_EXE) else 0)
-    app = subprocess.Popen([APP_EXE, f"--remote-debugging-port={PORT}", "--remote-allow-origins=*", "--disable-gpu"], cwd=os.path.dirname(APP_EXE),
+    app = subprocess.Popen([APP_EXE, f"--remote-debugging-port={PORT}", "--remote-allow-origins=*", "--disable-gpu", "--lang=zh-CN"], cwd=os.path.dirname(APP_EXE),
                            stdout=open(os.path.join(OUT, "app_stdout.log"), "a"), stderr=subprocess.STDOUT)
     t_app = time.time()
     w = None
@@ -700,9 +720,14 @@ def main():
     if not ok:
         return
     # the licence countdown starts with the app: record straight away, connect the helper inside the scene
+    log("helper connected:", cdp_connect(), view())
+    for _ in range(10):
+        if dismiss_notice():
+            break
+        time.sleep(0.5)
+    go(WP(0.5, 0.45), 0.2)
     R.start("s01_agreement")
     try:
-        log("helper connected:", cdp_connect(), view())
         shot("ready")
         s01_agreement()
         pause(1.5)
@@ -713,6 +738,17 @@ def main():
     try:
         b = (WIN["x"], WIN["y"], WIN["x"] + WIN["w"], WIN["y"] + WIN["h_"])
         grab(b).save(os.path.join(SHOTS, "00_window_only.png"))
+    except Exception:
+        traceback.print_exc()
+    try:
+        if find("Aggregated|Playlist", exact=True):
+            log("UI is English; switching language in the app settings")
+            nav("setting")
+            time.sleep(1.5)
+            dump("setting-en")
+            ok = click_text("\u7b80\u4f53\u4e2d\u6587", exact=True, hold=2.0)
+            log("language switched:", ok, bool(find("\u57fa\u672c\u8bbe\u7f6e")))
+            shot("lang")
     except Exception:
         traceback.print_exc()
     plan = [("s02_home", s02_home, 40), ("s03_search_fail", s03_search_fail, 70), ("s04_pages", s04_pages, 35),
