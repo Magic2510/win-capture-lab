@@ -35,10 +35,9 @@ random.seed(7)
 REC = {"t0": None, "name": None}
 SHOT_N = [0]
 RESULTS = []
-APP_EXE = r"C:\Music\LenoMusic.exe"
+APP_EXE = r"C:\LX\lx-music-desktop.exe"
 QUERY = "\u5468\u6770\u4f26"
-WIN = {"h": None, "x": 0, "y": 0, "w": 1187, "h_": 766}
-BASE_W, BASE_H = 680, 766
+WIN = {"h": None, "x": 0, "y": 0, "w": 1020, "h_": 670}
 
 
 def log(*a):
@@ -76,8 +75,16 @@ def windows():
     return acc
 
 
+def APP_PIDS():
+    try:
+        out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq lx-music-desktop.exe", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=20).stdout
+        return {int(x.split('","')[1]) for x in out.splitlines() if x.startswith('"lx-music')}
+    except Exception:
+        return set()
+
+
 def app_windows():
-    return [w for w in windows() if "Leno" in w["title"] and (w["rect"][2] - w["rect"][0]) > 300]
+    return [w for w in windows() if w["pid"] in APP_PIDS() and w["cls"].startswith("Chrome_WidgetWin") and (w["rect"][2] - w["rect"][0]) > 500]
 
 
 def grab(box=None):
@@ -193,23 +200,6 @@ def pause(s=1.5):
     time.sleep(s)
 
 
-# ---------- window-relative points (layout measured on the app's own 1187x766 window) ----------
-def P(x, y, ax="l", ay="t"):
-    """ax: l = anchored to left edge, r = right edge; ay: t = top, b = bottom."""
-    px = WIN["x"] + (x if ax == "l" else WIN["w"] - (BASE_W - x))
-    py = WIN["y"] + (y if ay == "t" else WIN["h_"] - (BASE_H - y))
-    return int(px), int(py)
-
-
-def row(i, x=150):
-    return P(x, 236 + 26 * i)
-
-
-def go(pt, before=0.4):
-    move(pt[0], pt[1])
-    time.sleep(before)
-
-
 def refresh_win():
     ws = app_windows()
     if not ws:
@@ -319,164 +309,344 @@ def scene(name, fn, need=40):
         R.stop()
 
 
-# ---------- scenes ----------
-SRC = [("kuwo", 72), ("netease", 138), ("kugou", 217), ("qq", 284), ("yinyueku", 437)]
+# ---------- read-only helper: the app is a web-view window, element positions are read through its debugging port ----------
+import urllib.request
+import websocket
+
+PORT = 9333
+CDP = {"ws": None, "id": 0}
 
 
-def s01_overview():
-    """Hook / transition lines: the app window as it opens, slow look around."""
-    go(P(230, 60))
-    pause(1.5)
-    go(P(250, 97))
-    pause(1.5)
-    go(P(600, 420))
-    pause(2.0)
-    go(P(700, 645, ay="b"))
-    pause(1.5)
-    shot("s01_overview")
-
-
-def s02_sources():
-    """'five sources': go over the five source checkboxes; tick the ones that are not ticked yet."""
-    for name, x in SRC:
-        pt = P(x, 97)
-        go(pt, 0.5)
-        box = (pt[0] - 11, pt[1] - 11, pt[0] + 11, pt[1] + 11)
-        u.SetCursorPos(pt[0] + 28, pt[1] + 20)
-        time.sleep(0.25)
-        n = blue_count(box)
-        u.SetCursorPos(pt[0], pt[1])
-        time.sleep(0.2)
-        log("source", name, "blue pixels", n)
-        if n < 12:
-            click()
-            log("ticked", name)
-        pause(1.1)
-    go(P(520, 97))
-    pause(1.5)
-    shot("s02_sources")
-
-
-def s03_search():
-    """'search by song / artist / album': type a query for real, press search, results fill the list."""
-    list_box = P(20, 225) + P(1040, 560)
-    in_box = P(50, 48) + P(415, 72)
-    before_list = region_sig(list_box)
-    go(P(230, 60))
-    click()
-    pause(0.8)
-    d0 = dark_count(in_box)
-    type_text(QUERY)
-    pause(0.8)
-    d1 = dark_count(in_box)
-    log("input dark pixels before/after typing", d0, d1)
-    shot("s03_typed")
-    pause(0.8)
-    go(P(473, 60), 0.6)
-    click()
-    log("search clicked")
-    t = time.time()
-    changed = False
-    entered = False
-    while time.time() - t < 40:
+def cdp_connect():
+    last = "no page"
+    for _ in range(40):
+        try:
+            tabs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json", timeout=3).read().decode("utf-8"))
+            pages = [t for t in tabs if t.get("type") == "page" and t.get("webSocketDebuggerUrl")]
+            if pages:
+                log("pages:", [(t.get("title"), t.get("url")[:80]) for t in pages])
+                CDP["ws"] = websocket.create_connection(pages[0]["webSocketDebuggerUrl"], timeout=15, suppress_origin=True)
+                return True
+        except Exception as exc:
+            last = repr(exc)
         time.sleep(1.0)
-        if not entered and time.time() - t > 8 and int(time.time() - t) in (8, 9):
-            entered = True
-            shot("s03_wait8")
-            go(P(230, 60), 0.3)
-            click()
-            time.sleep(0.4)
-            key(VK_RETURN)
-            log("pressed Enter in the search box")
-        if int(time.time() - t) == 20:
-            shot("s03_wait20")
-        if sig_diff(before_list, region_sig(list_box)) > 4.0:
-            changed = True
-            break
-    log("results appeared:", changed, f"after {time.time() - t:.1f}s")
-    pause(3.0)
-    shot("s03_results")
-    go(row(3, 420))
-    pause(2.0)
+    log("cdp connect failed", last)
+    return False
 
 
-def s04_browse():
-    """'FLAC lossless, tens of MB each': look down the format and size columns, scroll the results."""
-    go(P(711, 262))
-    pause(1.2)
-    move(*P(711, 520), dur=1.6, curve=False)
-    pause(1.0)
-    go(P(828, 262))
-    pause(1.0)
-    move(*P(828, 520), dur=1.6, curve=False)
-    pause(1.2)
-    go(row(8, 420))
-    wheel(-8, 0.45)
-    pause(2.0)
-    shot("s04_scrolled")
-    wheel(-8, 0.45)
-    pause(2.0)
-    wheel(16, 0.2)
-    pause(1.5)
-    shot("s04_back_top")
+def js(expr):
+    """Evaluate a read-only expression in the page and return its JSON value."""
+    try:
+        CDP["id"] += 1
+        i = CDP["id"]
+        CDP["ws"].send(json.dumps({"id": i, "method": "Runtime.evaluate", "params": {"expression": "JSON.stringify(" + expr + ")", "returnByValue": True}}))
+        while True:
+            m = json.loads(CDP["ws"].recv())
+            if m.get("id") == i:
+                v = m.get("result", {}).get("result", {}).get("value")
+                return json.loads(v) if v else None
+    except Exception as exc:
+        log("js failed", repr(exc), expr[:80])
+        return None
 
 
-def s05_play():
-    """'double-click to play': double-click a row, watch the player bar at the bottom."""
-    go(row(1), 0.7)
-    dclick()
-    log("double-clicked row 1")
-    pause(6.0)
-    shot("s05_play_6s")
-    go(P(400, 645, ay="b"))
-    pause(5.0)
-    shot("s05_play_11s")
-    go(P(700, 610, ay="b"))
-    pause(4.0)
-    shot("s05_play_15s")
+FIND = r"""(function(t, exact, maxx){
+  var best=null, all=document.querySelectorAll('button,a,li,label,span,p,h2,h3,dt,dd,div,input');
+  for (var i=0;i<all.length;i++){ var el=all[i]; var s=(el.innerText||el.value||'').trim();
+    if (!s) continue; if (exact ? s!==t : s.indexOf(t)!==0) continue;
+    var r=el.getBoundingClientRect(); if (r.width<4||r.height<4) continue; if (maxx && r.left>maxx) continue;
+    var a=r.width*r.height; if (!best||a<best.a) best={a:a,x:r.left,y:r.top,w:r.width,h:r.height,text:s.slice(0,40),tag:el.tagName,dis:!!el.disabled};
+  } return best; })"""
 
 
-def s06_context():
-    """'right-click to download one song': right-click a row and keep the menu open."""
-    go(row(4), 0.7)
-    rclick()
-    log("right-clicked row 4")
-    pause(1.2)
-    shot("s06_menu")
-    pause(2.5)
-    # click an empty spot of the status line in case Esc does not close the menu
-    go(P(300, 598, ay="b"), 0.3)
+def find(text, exact=False, maxx=0):
+    return js(f"{FIND}({json.dumps(text)}, {str(exact).lower()}, {maxx})")
+
+
+def view():
+    return js("({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,hash:location.hash})") or {"w": 1020, "h": 670, "dpr": 1, "hash": ""}
+
+
+def scr(r, fx=0.5, fy=0.5):
+    d = view().get("dpr", 1) or 1
+    return int(WIN["x"] + (r["x"] + r["w"] * fx) * d), int(WIN["y"] + (r["y"] + r["h"] * fy) * d)
+
+
+def WP(fx, fy):
+    return int(WIN["x"] + WIN["w"] * fx), int(WIN["y"] + WIN["h_"] * fy)
+
+
+def go(pt, before=0.45):
+    move(pt[0], pt[1])
+    time.sleep(before)
+
+
+def bring(text, exact=False, maxx=0, tries=14):
+    """Scroll with the real wheel until the element is inside the window; return its rect."""
+    for _ in range(tries):
+        r = find(text, exact, maxx)
+        if not r:
+            return None
+        v = view()
+        if r["y"] > v["h"] - 110:
+            wheel(-2, 0.18)
+        elif r["y"] < 70:
+            wheel(2, 0.18)
+        else:
+            return r
+        time.sleep(0.5)
+    return find(text, exact, maxx)
+
+
+def click_text(text, exact=False, maxx=0, hold=1.0, fx=0.5):
+    r = bring(text, exact, maxx)
+    log("click_text", text, r)
+    if not r:
+        return False
+    go(scr(r, fx))
     click()
-    pause(1.0)
-    shot("s06_after_menu")
+    time.sleep(hold)
+    return True
 
 
-def s07_batch():
-    """'multi-select for batch download': tick several rows, press the download-ticked button, watch progress."""
-    for i in (2, 3, 5):
-        go(row(i, 32), 0.45)
+def nav_icons():
+    return js(r"""(function(){var out=[],seen={};var s=document.querySelectorAll('svg');for(var i=0;i<s.length;i++){var r=s[i].getBoundingClientRect();
+      if(r.left<75&&r.width>=12&&r.width<=44&&r.top>70){var k=Math.round(r.top/8);if(!seen[k]){seen[k]=1;out.push({x:r.left,y:r.top,w:r.width,h:r.height});}}}
+      out.sort(function(a,b){return a.y-b.y});return out;})()""") or []
+
+
+def nav(route):
+    """Click left-rail icons with the real mouse until the page route matches."""
+    if route in (view().get("hash") or ""):
+        return True
+    icons = nav_icons()
+    log("nav icons", [(round(i["x"]), round(i["y"])) for i in icons])
+    order = list(range(len(icons)))
+    if route == "setting":
+        order = order[::-1]
+    for i in order:
+        go(scr(icons[i]))
         click()
-        pause(0.9)
-    shot("s07_ticked")
+        time.sleep(1.3)
+        h = view().get("hash") or ""
+        log("nav click", i, "->", h)
+        if route in h:
+            return True
+    return False
+
+
+def dump(tag):
+    t = js("document.body.innerText.slice(0,2500)")
+    log("DUMP", tag, view(), json.dumps(t, ensure_ascii=False))
+
+
+def rows():
+    return js(r"""(function(){var out=[];var a=document.querySelectorAll('div,span,td');for(var i=0;i<a.length;i++){var el=a[i];if(el.children.length)continue;
+      var s=(el.innerText||'').trim();if(/^\d\d:\d\d$/.test(s)){var r=el.getBoundingClientRect();if(r.top>90&&r.top<innerHeight-90&&r.left>innerWidth*0.5)out.push({x:r.left,y:r.top,w:r.width,h:r.height});}}
+      out.sort(function(a,b){return a.y-b.y});return out;})()""") or []
+
+
+# ---------- scenes ----------
+def s01_agreement():
+    """'first launch shows the licence for 20 seconds': read down the agreement, wait for the countdown, press accept."""
+    dump("agreement")
+    go(WP(0.5, 0.45))
+    pause(1.5)
+    wheel(-3, 0.7)
+    pause(1.5)
+    wheel(-3, 0.7)
+    pause(1.0)
+    r = find("\u63a5\u53d7")
+    log("accept button", r)
+    if r:
+        go(scr(r))
+    t = time.time()
+    while time.time() - t < 40:
+        r = find("\u63a5\u53d7")
+        if r and not r["dis"] and not re.search(r"\d", r["text"]):
+            break
+        time.sleep(0.5)
+    log("countdown finished after", round(time.time() - t, 1), r)
+    shot("s01_ready")
+    pause(1.5)
+    if r:
+        go(scr(r))
+        click()
+    pause(2.5)
+    shot("s01_entered")
+    dump("entered")
+
+
+def s02_home():
+    """Hook / transition lines: the playlist square, slow look around and scroll."""
+    ok = nav("songList")
+    log("songList page", ok)
+    pause(2.5)
+    go(WP(0.55, 0.45))
+    pause(1.5)
+    wheel(-4, 0.6)
+    pause(2.0)
+    wheel(-4, 0.6)
+    pause(2.0)
+    wheel(8, 0.25)
+    pause(1.5)
+    shot("s02_home")
+
+
+def s03_search_fail():
+    """'search a song and play it - it cannot play yet': type, Enter, double-click the first result, wait for the notice."""
+    nav("search")
+    inp = js("(function(){var e=document.querySelector('input');if(!e)return null;var r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};})()")
+    log("search input", inp)
+    if inp:
+        go(scr(inp, 0.3))
+        click()
     pause(0.8)
-    go(P(82, 134), 0.7)
-    click()
-    log("download-ticked clicked")
-    for k in range(5):
-        pause(4.0)
-        shot(f"s07_dl_{(k + 1) * 4}s")
-    ws = [(w["title"], w["cls"], w["rect"]) for w in windows() if w["title"]]
-    log("windows now:", ws)
-
-
-def s08_dlwindow():
-    """'download speed': open the download window from the title bar and watch it."""
-    go(P(920, 16, ax="r"), 0.7)
-    click()
-    log("title-bar download icon clicked")
+    type_text(QUERY, 0.3)
+    pause(0.8)
+    key(VK_RETURN)
+    t = time.time()
+    rs = []
+    while time.time() - t < 25:
+        time.sleep(1.0)
+        rs = rows()
+        if len(rs) >= 3:
+            break
+    log("result rows", len(rs), "after", round(time.time() - t, 1), view())
+    pause(2.0)
+    shot("s03_results")
+    dump("results")
+    if len(rs) >= 2:
+        pt = scr(rs[1])
+        go((pt[0] - int(WIN["w"] * 0.45), pt[1]), 0.7)
+        dclick()
+        log("double-clicked row 2")
     for k in range(4):
-        pause(4.0)
-        shot(f"s08_dlwin_{(k + 1) * 4}s")
+        pause(2.5)
+        shot(f"s03_play_{k}")
+    dump("after play")
+    pause(1.0)
+
+
+def s04_pages():
+    """'the library is huge - over a thousand pages': wheel to the bottom of the results, page numbers."""
+    go(WP(0.55, 0.5))
+    wheel(-45, 0.06)
+    pause(2.0)
+    shot("s04_bottom")
+    t = js("document.body.innerText.slice(-400)")
+    log("TAIL", json.dumps(t, ensure_ascii=False))
+    go(WP(0.6, 0.86))
+    pause(2.5)
+    wheel(45, 0.04)
+    pause(1.5)
+
+
+def s05_source():
+    """'open settings - sources are imported here': settings, the custom source manager dialog."""
+    ok = nav("setting")
+    log("setting page", ok)
+    pause(2.0)
+    dump("setting")
+    shot("s05_setting")
+    ok = click_text("\u81ea\u5b9a\u4e49\u6e90\u7ba1\u7406", hold=2.0)
+    shot("s05_dialog")
+    dump("source dialog")
+    r = find("\u5728\u7ebf\u5bfc\u5165")
+    if r:
+        go(scr(r))
+        pause(2.0)
+    r = find("\u672c\u5730\u5bfc\u5165")
+    if r:
+        go(scr(r))
+        pause(2.0)
+    key(VK_ESC)
+    pause(1.2)
+    if find("\u5728\u7ebf\u5bfc\u5165"):
+        go(WP(0.5, 0.06))
+        click()
+        pause(1.0)
+        log("dialog still open after Esc; clicked outside ->", bool(find("\u5728\u7ebf\u5bfc\u5165")))
+    shot("s05_closed")
+
+
+def s06_download_settings():
+    """'turn on downloads and set the save path': download settings, tick the switch, point at the path."""
+    click_text("\u4e0b\u8f7d\u8bbe\u7f6e", exact=True, maxx=330, hold=1.8)
+    shot("s06_section")
+    r = bring("\u542f\u7528\u4e0b\u8f7d\u529f\u80fd")
+    log("enable download", r)
+    if r:
+        go(scr(r, 0.12), 0.8)
+        click()
+        pause(2.0)
+    shot("s06_enabled")
+    r = bring("\u4e0b\u8f7d\u8def\u5f84") or find("\u66f4\u6539")
+    if r:
+        go(scr(r))
+        pause(1.5)
+    r = find("\u66f4\u6539", exact=True)
+    if r:
+        go(scr(r))
+        pause(2.0)
+    dump("download settings")
+    shot("s06_path")
+
+
+def s07_quality():
+    """'several sound qualities to choose from': right-click a result, download, the quality chooser."""
+    nav("search")
+    pause(1.5)
+    rs = rows()
+    log("rows for menu", len(rs))
+    if len(rs) >= 3:
+        pt = scr(rs[2])
+        go((pt[0] - int(WIN["w"] * 0.45), pt[1]), 0.7)
+        rclick()
+        pause(1.5)
+        shot("s07_menu")
+        dump("menu")
+        ok = click_text("\u4e0b\u8f7d", exact=True, hold=2.0)
+        shot("s07_quality")
+        dump("quality")
+        pause(3.0)
+        key(VK_ESC)
+        pause(1.0)
+        go(WP(0.5, 0.05))
+        pause(0.5)
+        shot("s07_closed")
+
+
+def s08_theme():
+    """Closing lines: settings, switch a couple of colour themes, then back to the playlist square."""
+    nav("setting")
+    pause(1.5)
+    click_text("\u57fa\u672c\u8bbe\u7f6e", exact=True, maxx=330, hold=1.5)
+    for name in ("\u84dd\u7530\u751f\u7389", "\u6a59\u9ec4\u6a58\u7eff", "\u7c89\u88c5\u7389\u7422", "\u7eff\u610f\u76ce\u7136"):
+        r = bring(name)
+        log("theme", name, r)
+        if r:
+            pt = scr(r)
+            go((pt[0], pt[1] - 34), 0.6)
+            click()
+            pause(2.2)
+    shot("s08_theme")
+    nav("songList")
+    pause(2.0)
+    go(WP(0.55, 0.5))
+    wheel(-5, 0.6)
+    pause(2.5)
+    shot("s08_end")
+
+
+def s09_leaderboard():
+    """Extra page browse for transition lines: the charts page."""
+    nav("leaderboard")
+    pause(2.5)
+    go(WP(0.6, 0.45))
+    wheel(-5, 0.6)
+    pause(2.5)
+    shot("s09_board")
 
 
 def start_env():
@@ -488,33 +658,31 @@ def start_env():
                 u.ShowWindow(h, 0)
     except Exception:
         traceback.print_exc()
-    u.SetCursorPos(SW // 2 + 500, SH // 2 + 300)
+    u.SetCursorPos(SW // 2 + 600, SH // 2 + 380)
     backdrop = subprocess.Popen([sys.executable, os.path.join(here, "backdrop.py")],
                                 stdout=open(os.path.join(OUT, "backdrop.log"), "a"), stderr=subprocess.STDOUT)
     time.sleep(2.0)
     log("exe exists:", os.path.exists(APP_EXE), os.path.getsize(APP_EXE) if os.path.exists(APP_EXE) else 0)
-    app = subprocess.Popen([APP_EXE], cwd=os.path.dirname(APP_EXE),
+    app = subprocess.Popen([APP_EXE, f"--remote-debugging-port={PORT}", "--remote-allow-origins=*", "--disable-gpu"], cwd=os.path.dirname(APP_EXE),
                            stdout=open(os.path.join(OUT, "app_stdout.log"), "a"), stderr=subprocess.STDOUT)
     t_app = time.time()
     w = None
     while time.time() - t_app < 60:
-        time.sleep(1.0)
+        time.sleep(0.5)
         w = refresh_win()
-        if w or app.poll() is not None:
+        if w:
             break
-    log("app running:", app.poll() is None, "window:", w)
+    log("app pids:", APP_PIDS(), "window:", w, "after", round(time.time() - t_app, 1))
     if not w:
         shot("no_window")
         log("all windows:", [(x["title"], x["cls"], x["rect"]) for x in windows() if x["title"]])
         return app, backdrop, False
-    time.sleep(3.0)
     ww, wh = w["rect"][2] - w["rect"][0], w["rect"][3] - w["rect"][1]
     u.SetWindowPos(w["h"], 0, max(0, (SW - ww) // 2), max(0, (SH - wh) // 2), 0, 0, 0x0001 | 0x0004)
-    time.sleep(1.2)
-    u.SetForegroundWindow(w["h"])
     time.sleep(0.6)
+    u.SetForegroundWindow(w["h"])
     w = refresh_win()
-    log("window rect:", w["rect"], "client origin/size:", (WIN["x"], WIN["y"], WIN["w"], WIN["h_"]), "cls:", w["cls"])
+    log("window rect:", w["rect"], "client origin/size:", (WIN["x"], WIN["y"], WIN["w"], WIN["h_"]), "cls:", w["cls"], "title:", w["title"])
     return app, backdrop, True
 
 
@@ -531,17 +699,27 @@ def main():
     HOLD[:] = [app, backdrop]
     if not ok:
         return
-    shot("ready")
+    # the licence countdown starts with the app: record straight away, connect the helper inside the scene
+    R.start("s01_agreement")
+    try:
+        log("helper connected:", cdp_connect(), view())
+        shot("ready")
+        s01_agreement()
+        pause(1.5)
+    except Exception:
+        traceback.print_exc()
+    finally:
+        R.stop()
     try:
         b = (WIN["x"], WIN["y"], WIN["x"] + WIN["w"], WIN["y"] + WIN["h_"])
         grab(b).save(os.path.join(SHOTS, "00_window_only.png"))
     except Exception:
         traceback.print_exc()
-    plan = [("s01_overview", s01_overview, 30), ("s02_sources", s02_sources, 40), ("s03_search", s03_search, 70),
-            ("s04_browse", s04_browse, 50), ("s05_play", s05_play, 45), ("s06_context", s06_context, 30),
-            ("s07_batch", s07_batch, 50), ("s08_dlwindow", s08_dlwindow, 40)]
+    plan = [("s02_home", s02_home, 40), ("s03_search_fail", s03_search_fail, 70), ("s04_pages", s04_pages, 35),
+            ("s05_source", s05_source, 45), ("s06_download_settings", s06_download_settings, 40), ("s07_quality", s07_quality, 40),
+            ("s08_theme", s08_theme, 45), ("s09_leaderboard", s09_leaderboard, 30)]
     for name, fn, need in plan:
-        if app.poll() is not None:
+        if not APP_PIDS():
             log("app exited; stopping")
             break
         refresh_win()
@@ -565,6 +743,10 @@ if __name__ == "__main__":
         with open(os.path.join(OUT, "results.json"), "w", encoding="utf-8") as f:
             json.dump({"results": RESULTS, "screen": [SW, SH], "win": {k: v for k, v in WIN.items() if k != "h"},
                        "elapsed": round(time.time() - T0, 1)}, f, indent=1)
+        try:
+            subprocess.run(["taskkill", "/F", "/IM", "lx-music-desktop.exe"], capture_output=True, timeout=20)
+        except Exception:
+            pass
         for p in HOLD:
             try:
                 if p and p.poll() is None:
