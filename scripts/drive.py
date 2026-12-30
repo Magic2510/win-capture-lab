@@ -605,3 +605,10 @@ if __name__ == "__main__":
             subprocess.run(["taskkill", "/F", "/IM", APP_NAME], capture_output=True, timeout=20)
         except Exception:
             pass
+        for p in HOLD:
+            try:
+                if p and p.poll() is None:
+                    p.terminate()
+                    p.wait(timeout=10)
+            except Exception:
+                pass

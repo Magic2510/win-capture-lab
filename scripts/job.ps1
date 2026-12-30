@@ -18,4 +18,7 @@ try { Get-DisplayResolution *>&1 | Out-File -Append -Encoding utf8 out/resolutio
 $env:PYTHONUNBUFFERED = "1"
 $env:PYTHONIOENCODING = "utf-8"
 python scripts/drive.py *>&1 | Out-File -Encoding utf8 out/drive.log
+# release every handle on out/ so the results can be packed
+Get-Process PawCursor, ffmpeg*, python*, pythonw* -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 3
 exit 0
